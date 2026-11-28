@@ -1,0 +1,99 @@
+// The web sensor reader: turns DeviceMotionEvent readings into the core's
+// sample contract, the same units and signs Core Motion uses:
+//   t in seconds; gravity and userAccel in g; rotationRate in rad/s on the
+//   device axes (x across the screen, y up the long side, z out of the screen).
+// Core Motion reports gravity pointing down, (0, 0, -1) with the phone flat and
+// screen up, and userAccel with the opposite sign to the phone's own
+// acceleration, so in free fall userAccel = -gravity.
+
+export const G = 9.80665;
+const DEG = Math.PI / 180;
+
+const vec = (o) => (o && Number.isFinite(o.x) && Number.isFinite(o.y) && Number.isFinite(o.z) ? [o.x, o.y, o.z] : null);
+const scale = (v, k) => v.map((x) => x * k);
+const sub = (a, b) => a.map((x, i) => x - b[i]);
+const len = (v) => Math.hypot(...v);
+
+export class WebSampleReader {
+  constructor() {
+    /** -1 when the browser follows the spec (flat, screen up reads z = +9.8); +1 when it reports the opposite. */
+    this.sign = null;
+    /** +1 unless the spin check finds the browser's rotation runs the other way. */
+    this.rotationSign = 1;
+    this.gravityLP = null;
+    this.restZ = [];
+    this.lastT = null;
+  }
+
+  get calibrated() {
+    return this.sign !== null;
+  }
+
+  /**
+   * Learns the sign of gravity while the phone lies still, screen up: the one
+   * moment its true direction is known. Call with each raw event until calibrated.
+   */
+  calibrate(e) {
+    const ig = vec(e.accelerationIncludingGravity);
+    const rr = e.rotationRate;
+    if (!ig) return false;
+    const still = Math.abs(len(ig) - G) < 0.4 && (!rr || Math.hypot(rr.alpha ?? 0, rr.beta ?? 0, rr.gamma ?? 0) < 5);
+    const flat = Math.abs(ig[2]) > 0.95 * G;
+    if (!still || !flat) {
+      this.restZ = [];
+      return false;
+    }
+    this.restZ.push(ig[2]);
+    if (this.restZ.length >= 30) {
+      const mean = this.restZ.reduce((a, b) => a + b, 0) / this.restZ.length;
+      this.sign = mean > 0 ? -1 : 1;
+      return true;
+    }
+    return false;
+  }
+
+  /**
+   * One DeviceMotionEvent (or a plain object with the same fields) to one sample.
+   * Before calibration it assumes the spec's sign.
+   */
+  convert(e) {
+    const s = this.sign ?? -1;
+    const ig = vec(e.accelerationIncludingGravity) ?? [0, 0, 0];
+    const acc = vec(e.acceleration);
+    const rr = e.rotationRate ?? {};
+    const raw = scale(ig, s / G); // what Core Motion's raw accelerometer would read, in g
+    let userAccel;
+    let gravity;
+    if (acc) {
+      userAccel = scale(acc, s / G);
+      gravity = sub(raw, userAccel);
+    } else {
+      // No acceleration without gravity: follow gravity with a slow filter.
+      this.gravityLP = this.gravityLP ? this.gravityLP.map((g, i) => g + 0.1 * (raw[i] - g)) : raw.slice();
+      gravity = this.gravityLP;
+      userAccel = sub(raw, gravity);
+    }
+    const k = this.rotationSign * DEG;
+    const rotationRate = [(rr.beta ?? 0) * k, (rr.gamma ?? 0) * k, (rr.alpha ?? 0) * k];
+    const t = (e.timeStamp ?? 0) / 1000;
+    this.lastT = t;
+    return {
+      t,
+      gravity,
+      userAccel,
+      rotationRate,
+      attitude: [1, 0, 0, 0],
+      extra: [
+        ...(vec(e.accelerationIncludingGravity) ?? [null, null, null]),
+        ...(acc ?? [null, null, null]),
+        rr.alpha ?? null,
+        rr.beta ?? null,
+        rr.gamma ?? null,
+        e.interval ?? null,
+      ],
+    };
+  }
+}
+
+/** Total acceleration in g from a converted sample: near 0 in free fall. */
+export const totalG = (s) => len(s.gravity.map((g, i) => g + s.userAccel[i]));

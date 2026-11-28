@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1B1247">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Flip Trick web recorder</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <p class="eyebrow">Phase 1 spike · web recorder</p>
+    <h1>web recorder<span class="dot" aria-hidden="true"></span></h1>
+    <p class="note">Over a bed, case on, keep every flip low. Turn on rotation lock first: the web can't lock portrait.</p>
+
+    <section id="start">
+      <button id="enable" class="primary">Enable motion</button>
+      <p class="meta" id="enable-status">Safari asks for permission once you tap. The page must be on HTTPS.</p>
+    </section>
+
+    <section id="live" hidden>
+      <div class="bar" id="bar" aria-label="Steadiness"></div>
+      <p class="status" id="status">Lay the phone flat, screen up, and hold still</p>
+      <div class="stats">
+        <div><span>Rate</span><b id="rate">–</b></div>
+        <div><span>Total accel</span><b id="accel">–</b></div>
+        <div><span>Rotation</span><b id="rot">–</b></div>
+        <div><span>Peak</span><b id="peak">–</b></div>
+      </div>
+      <dl class="checks">
+        <dt>Gravity's sign</dt><dd id="sign">not set yet: lay the phone flat</dd>
+        <dt>Acceleration without gravity</dt><dd id="acc">–</dd>
+        <dt>Reported interval</dt><dd id="interval">–</dd>
+        <dt>Spin direction</dt><dd id="spin">not checked</dd>
+      </dl>
+      <button id="spin-check" class="outlined">Check spin direction</button>
+    </section>
+
+    <section id="label" hidden>
+      <label>Trick <select id="trick"></select></label>
+      <label>How it went <select id="quality"></select></label>
+      <label>Note <input id="note" placeholder="optional"></label>
+      <label class="toggle"><input type="checkbox" id="auto" checked> Save each flip automatically</label>
+      <button id="save" class="outlined">Save last 4 s</button>
+    </section>
+
+    <section id="list" hidden>
+      <div class="row">
+        <p class="eyebrow" id="count">0 recordings</p>
+        <button id="share-all" class="link">Share all</button>
+        <button id="report" class="link">Share spike report</button>
+      </div>
+      <ol id="recordings"></ol>
+    </section>
+  </main>
+  <script type="module" src="recorder.mjs"></script>
+</body>
+</html>
