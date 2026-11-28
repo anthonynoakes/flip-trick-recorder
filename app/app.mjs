@@ -6,8 +6,9 @@
 import { Copy, seconds } from './copy.mjs';
 import {
   C, POSE, PIXELS, pixelIcon, drawPhone, drawCushion, label, tiltPose, tiltFromFlat, stageGeometry, drawScenery, STAGE_HEIGHT,
-  demoPose, recipePose, frameOrientation,
+  demoPose, recipePose, frameOrientation, FLIGHT_FACE,
 } from './phone.mjs';
+import { holdStillMood, resultFace } from './faces.mjs';
 import { MotionService } from './motion.mjs';
 import * as R from '../shared/rules.mjs';
 import * as J from '../shared/journeys.mjs';
@@ -727,7 +728,7 @@ function screenStageCleared() {
   return `<div class="screen">
     ${eyebrow(Copy.stageClearedEyebrow(j.name, stageName(a.stageIndex)))}
     ${title(Copy.stageClearedTitle)}
-    ${canvas('phoneHappy', 100, ' role="img" aria-label="The phone, smiling."')}
+    ${canvas('phoneHappy', 100, ' role="img" aria-label="The phone, delighted."')}
     <div class="list">${tricks.map((t, i) => `<div class="measure"><span class="meta">${esc(t.name)}</span>${stars(a.levels[i].stars, 3, 18, 3)}</div>`).join('')}
       <div class="measure"><span class="meta">${Copy.stageTotalLabel}</span><b>${Copy.starsOf(total, st.levels * 3)}</b></div></div>
     ${next ? `<div class="card">${eyebrow(J.isExit(next) ? Copy.nextExitLabel : Copy.nextLabel(a.stageIndex + 2))}<p class="body">${esc(Copy.nextBody(next, nextNames))}</p></div>` : ''}
@@ -766,7 +767,7 @@ function screenJourneyCleared() {
   return `<div class="screen">
     ${eyebrow(Copy.journeyClearedEyebrow(j.name))}
     ${title(Copy.journeyClearedTitle)}
-    ${canvas('phoneHappy', 100, ' role="img" aria-label="The phone, smiling."')}
+    ${canvas('phoneHappy', 100, ' role="img" aria-label="The phone, delighted."')}
     <div class="list">
       <div class="measure"><span class="meta">${Copy.exitTotalLabel}</span><b>${Copy.starsOf(total, possible)}</b></div>
       <div class="measure"><span class="meta">${Copy.neededLabel}</span><b>${Copy.neededValue(st.stageTotal, possible)}</b></div>
@@ -889,6 +890,9 @@ function journeyCleanButton() {
   return J.nextLevel(S.stage) === null ? primary(Copy.backToStage, 'toStage') : primary(Copy.nextLevel, 'nextLevel');
 }
 
+/** The small phone beside a result's title: the result's face, on the result's colour. */
+const resultPhone = () => canvas('phoneResult', 90, ' aria-hidden="true"', 90);
+
 function phaseResult(r) {
   const o = r.outcome;
   const a = att();
@@ -897,7 +901,7 @@ function phaseResult(r) {
     const button = isJourney() ? journeyCleanButton() : last ? primary(Copy.seeResult, 'seeResultFromClean') : primary(Copy.nextLevel, 'nextLevel');
     return `<div class="screen inner">
       ${title(Copy.cleanTitle)}
-      <div class="split">${stars(o.stars, 3, 40, 10)}${canvas('phoneHappy', 90, ' aria-hidden="true"', 90)}</div>
+      <div class="split">${stars(o.stars, 3, 40, 10)}${resultPhone()}</div>
       <p class="lead">${Copy.cleanStatus(o.stars)}</p>
       ${measureRows(r)}
       ${replayBlock(r)}
@@ -910,7 +914,7 @@ function phaseResult(r) {
     const detail = Copy.limitingDetail(r);
     return `<div class="screen inner">
       ${title(Copy.cleanTitle)}
-      <div>${stars(o.stars, 3, 48, 10)}<p class="eyebrow" style="color:${C.yellow};margin-top:8px">${Copy.starBarMarker(o.starBar)}</p></div>
+      <div class="split"><div>${stars(o.stars, 3, 48, 10)}<p class="eyebrow" style="color:${C.yellow};margin-top:8px">${Copy.starBarMarker(o.starBar)}</p></div>${resultPhone()}</div>
       <p class="lead">${Copy.underBody(o.starBar, o.stars)}</p>
       ${detail ? `<p class="small">${esc(detail)}</p>` : ''}
       <p class="small">${Copy.reflipCost}</p>
@@ -925,7 +929,7 @@ function phaseResult(r) {
     const reason = o.reason;
     const gauge = reason.kind === 'rotationShort' || reason.kind === 'rotationOver' ? turnGauge(reason.turned, reason.target) : '';
     return `<div class="screen inner">
-      <div class="split">${title(Copy.notQuiteTitle)}${canvas('phoneAlmost', 90, ' role="img" aria-label="The phone with a so-close face."', 90)}</div>
+      <div class="split">${title(Copy.notQuiteTitle)}${resultPhone()}</div>
       <p class="lead">${esc(Copy.notQuiteBody(reason))}</p>
       ${gauge}
       <p class="status">${Copy.statusMissed}</p>
@@ -938,8 +942,8 @@ function phaseResult(r) {
   }
   if (o.kind === 'missedCatch') {
     return `<div class="screen inner">
-      ${eyebrow(Copy.missedEyebrow, C.coralLight)}
-      ${title(Copy.missedTitle)}
+      <div class="split"><div>${eyebrow(Copy.missedEyebrow, C.coralLight)}
+      ${title(Copy.missedTitle)}</div>${resultPhone()}</div>
       <p class="lead">${Copy.missedBody}</p>
       ${tipRow(PIXELS.tipCase, Copy.tipCheck)}
       ${tipRow(PIXELS.tipSofa, Copy.tipMoveSoft)}
@@ -952,7 +956,7 @@ function phaseResult(r) {
   }
   // too high: the replay shows the flip rising over the height line
   return `<div class="screen inner">
-    ${title(Copy.tooHighTitle, 40)}
+    <div class="split">${title(Copy.tooHighTitle, 40)}${resultPhone()}</div>
     <p class="lead">${Copy.tooHighBody}</p>
     <p class="status">${Copy.tooHighStatus}</p>
     ${replayBlock(r)}
@@ -1067,12 +1071,20 @@ const still = (fn) => (cv) => {
 const DRAW = {
   // Hold still: the phone as it is now, live, and over it a dashed outline of
   // where it should be (flat, screen up). Lining them up is lying flat.
+  // Its face is the mood dial: sad when tilted or when calibration looks off,
+  // climbing to delighted as the bar fills and the flip arms.
   holdLive(cv) {
     const c = setup(cv);
-    drawers.push(() => {
+    let mood = null;
+    let last = null;
+    drawers.push((now) => {
       const g = motion.gravity;
+      const target = holdStillMood({ calibration: S.calibration, tilt: g ? tiltFromFlat(g) : 0, steadiness: S.steadiness, armed: S.armed });
+      const dt = last === null ? 1 : Math.min(0.25, now - last);
+      last = now;
+      mood = mood === null || reduceMotion.matches ? target : mood + (target - mood) * Math.min(1, dt * 6);
       c.clear();
-      drawPhone(c.ctx, { cx: c.w / 2, cy: c.h / 2, s: 1.3, orientation: tiltPose(g), camera: POSE.lookDown, face: S.armed ? 'happy' : 'calm' });
+      drawPhone(c.ctx, { cx: c.w / 2, cy: c.h / 2, s: 1.3, orientation: tiltPose(g), camera: POSE.lookDown, face: { mood, surprise: 0, screen: null } });
       drawPhone(c.ctx, { cx: c.w / 2, cy: c.h / 2, s: 1.3, orientation: POSE.flat, camera: POSE.lookDown, face: 'blank', ghost: true });
       if (g) {
         const tilt = Math.round(tiltFromFlat(g));
@@ -1080,12 +1092,13 @@ const DRAW = {
       }
     });
   },
-  phoneHappy: still(({ ctx, w, h }) => drawPhone(ctx, { cx: w / 2, cy: h / 2, s: 0.6, face: 'happy' })),
+  // Stage and journey cleared: an ending, so delighted on the clean-catch yellow.
+  phoneHappy: still(({ ctx, w, h }) => drawPhone(ctx, { cx: w / 2, cy: h / 2, s: 0.6, face: resultFace({ kind: 'cleanCatch', stars: 3 }) })),
+  phoneResult: still(({ ctx, w, h }) => drawPhone(ctx, { cx: w / 2, cy: h / 2, s: 0.6, face: resultFace(S.lastResult.outcome) })),
   sleepy: still(({ ctx, w, h }) => {
     drawCushion(ctx, w / 2, h - 34);
     drawPhone(ctx, { cx: w / 2, cy: h - 52, s: 0.9, orientation: POSE.flat, camera: POSE.lookDown, face: 'sleepy' });
   }),
-  phoneAlmost: still(({ ctx, w, h }) => drawPhone(ctx, { cx: w / 2, cy: h / 2, s: 0.6, face: 'almost' })),
   demo(cv) {
     const c = setup(cv);
     const trick = currentTrick();
@@ -1113,7 +1126,7 @@ const DRAW = {
     const sign = r.trick.rotation && m.turnedDegrees[R.AXIS[r.trick.rotation.axis]] < 0 ? -1 : 1;
     const drift = Math.min(0.4, m.driftMeters) * 200;
     const progress = document.getElementById('progress');
-    const caughtFace = { cleanCatch: 'happy', underStarBar: 'happy', notQuite: 'almost', missedCatch: 'oops', tooHigh: 'wow' }[r.outcome.kind];
+    const caughtFace = resultFace(r.outcome);
     drawers.push((now) => {
       const elapsed = replay.pausedAt ?? now - replay.origin;
       const s = Math.min(1, (elapsed % loop) / play);
@@ -1122,7 +1135,7 @@ const DRAW = {
       const y = g.phoneY(hang, data.limits.hangTimeCapSeconds, s);
       drawPhone(c.ctx, { cx: c.w / 2, cy: y, s: 0.8, orientation: recipePose(r.trick, s, sign), camera: POSE.lookDown, face: 'blank', ghost: true });
       const measured = qmul(POSE.flat, frameOrientation(m.frames, s * m.hangTime));
-      const face = s >= 1 ? caughtFace : s <= 0 ? 'calm' : 'wow';
+      const face = s >= 1 ? caughtFace : s <= 0 ? FLIGHT_FACE.ready : FLIGHT_FACE.air(s);
       drawPhone(c.ctx, { cx: c.w / 2 + drift * s, cy: y, s: 0.8, orientation: measured, camera: POSE.lookDown, face });
       if (progress) progress.style.width = `${s * 100}%`;
     });

@@ -15,8 +15,8 @@ export const FACE_COLORS = { cream: '#FFF3D1', ink: '#0E0828', cyan: '#35E0D4', 
 
 /**
  * Screen colours for terminal states, by outcome: the brand's yellow for a
- * clean catch, lavender for clean but under the star bar, pink for not
- * quite, coral for a missed catch, cyan for too high. Ink reads on all five.
+ * clean catch, lavender for clean but under the star bar, coral for not
+ * quite, rose for a missed catch, cyan for too high. Ink reads on all five.
  */
 export const TERMINAL_COLORS = {
   cleanCatch: '#FFD23F',

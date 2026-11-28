@@ -6,6 +6,7 @@
 //
 // Display world: X right, Y up, Z towards the viewer.
 import { qmul, qaxis, qrot, LiveAttitude } from '../shared/flight.mjs';
+import { drawFace, airSurprise, resultFace } from './faces.mjs';
 
 export const C = {
   ground: '#1B1247', card: '#251B60', divider: '#3A2E86', text: '#FFF3D1', text2: '#B9B0F0',
@@ -59,7 +60,12 @@ const LIGHT = (() => {
 })();
 const rgb = (r, g, b) => `rgb(${Math.round(r * 255)}, ${Math.round(g * 255)}, ${Math.round(b * 255)})`;
 
-/** Draws the phone centred at (cx, cy), in canvas pixels per model unit `s`. */
+/**
+ * Draws the phone centred at (cx, cy), in canvas pixels per model unit `s`.
+ * `face` is either the progressive face, { mood, surprise, screen } (see
+ * faces.mjs; screen is the result colour, or null for the ink screen), or the
+ * name of one of the fixed moments: 'sleepy', 'oops', 'blank'.
+ */
 export function drawPhone(ctx, { cx, cy, s = 1, orientation = POSE.standing, camera = POSE.lookLevel, face = 'calm', ghost = false }) {
   const q = qmul(camera, orientation);
   const project = (v) => [cx + v[0] * s, cy - v[1] * s];
@@ -135,6 +141,19 @@ function drawBack(ctx) {
 
 function drawScreen(ctx, face) {
   roundRect(ctx, -25, -55, 50, 110, 7);
+  if (face && typeof face === 'object') {
+    // The progressive face. A result colours the screen and draws the face in
+    // ink; a thin ink edge keeps a light screen apart from the cream body.
+    ctx.fillStyle = face.screen ?? C.ink;
+    ctx.fill();
+    if (face.screen) {
+      ctx.strokeStyle = C.ink;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+    drawFace(ctx, face.mood ?? 0, face.surprise ?? 0, face.screen ?? null);
+    return;
+  }
   ctx.fillStyle = C.ink;
   ctx.fill();
   ctx.fillStyle = C.text;
@@ -281,16 +300,22 @@ export const DEMO = { rest: 0.9, caught: 1.1, slowMotion: 2.5 };
 export const demoLoopLength = (trick) => DEMO.rest + trick.demoHangTimeSeconds * DEMO.slowMotion + DEMO.caught;
 /** A pose of the demo at a time in its loop; null time gives the still pose for reduced motion. */
 export function demoPose(trick, time) {
-  if (time === null) return { stage: 'air', progress: 0.5, orientation: recipePose(trick, 0.5), face: 'wow' };
+  if (time === null) return { stage: 'air', progress: 0.5, orientation: recipePose(trick, 0.5), face: FLIGHT_FACE.air(0.5) };
   const air = trick.demoHangTimeSeconds * DEMO.slowMotion;
   const t = time % demoLoopLength(trick);
-  if (t < DEMO.rest) return { stage: 'rest', progress: 0, orientation: POSE.flat, face: 'calm' };
+  if (t < DEMO.rest) return { stage: 'rest', progress: 0, orientation: POSE.flat, face: FLIGHT_FACE.ready };
   if (t < DEMO.rest + air) {
     const s = (t - DEMO.rest) / air;
-    return { stage: 'air', progress: s, orientation: recipePose(trick, s), face: 'wow' };
+    return { stage: 'air', progress: s, orientation: recipePose(trick, s), face: FLIGHT_FACE.air(s) };
   }
-  return { stage: 'caught', progress: 1, orientation: recipePose(trick, 1), face: 'happy' };
+  return { stage: 'caught', progress: 1, orientation: recipePose(trick, 1), face: resultFace({ kind: 'cleanCatch', stars: 3 }) };
 }
+
+/** The faces of a flip before its result: ready on Hold still, then surprise through the air. */
+export const FLIGHT_FACE = {
+  ready: { mood: 1, surprise: 0, screen: null },
+  air: (progress) => ({ mood: 0, surprise: airSurprise(progress), screen: null }),
+};
 
 /** Measured orientation t seconds after release, blended between frames. */
 export function frameOrientation(frames, t) {
