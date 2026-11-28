@@ -5,6 +5,13 @@
 // Core Motion reports gravity pointing down, (0, 0, -1) with the phone flat and
 // screen up, and userAccel with the opposite sign to the phone's own
 // acceleration, so in free fall userAccel = -gravity.
+//
+// Rotation axes: the spec gives rotationRate as beta about x, gamma about y and
+// alpha about z, but Safari on iPhone gives alpha about x, beta about y and
+// gamma about z (measured on recordings from 2026-11-28: a flat spin read as a
+// flip). The reader starts from a guess by browser and then learns the order
+// from the phone's own motion: gravity is fixed in the world, so in the phone's
+// frame it turns as dg/dt = -w x g, and only the right order predicts that.
 
 export const G = 9.80665;
 const DEG = Math.PI / 180;
@@ -13,6 +20,19 @@ const vec = (o) => (o && Number.isFinite(o.x) && Number.isFinite(o.y) && Number.
 const scale = (v, k) => v.map((x) => x * k);
 const sub = (a, b) => a.map((x, i) => x - b[i]);
 const len = (v) => Math.hypot(...v);
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+
+/** Device-axis rates (x, y, z) from a rotationRate, for each order browsers use. */
+export const AXIS_ORDERS = {
+  spec: (rr) => [rr.beta ?? 0, rr.gamma ?? 0, rr.alpha ?? 0],
+  ios: (rr) => [rr.alpha ?? 0, rr.beta ?? 0, rr.gamma ?? 0],
+};
+/** The order to assume before any motion has been seen. */
+export function guessAxisOrder(nav = globalThis.navigator) {
+  const ua = nav?.userAgent ?? '';
+  const iOS = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && (nav?.maxTouchPoints ?? 0) > 1);
+  return iOS ? 'ios' : 'spec';
+}
 
 export class WebSampleReader {
   constructor() {
@@ -23,6 +43,13 @@ export class WebSampleReader {
     this.gravityLP = null;
     this.restZ = [];
     this.lastT = null;
+    /** Which rotationRate field is which device axis: 'spec' or 'ios'. */
+    this.axes = guessAxisOrder();
+    /** 'guess' until the motion has shown which order is right, then 'learned'. */
+    this.axesSource = 'guess';
+    this.axisError = { spec: 0, ios: 0 };
+    this.axisSamples = 0;
+    this.prev = null;
   }
 
   get calibrated() {
@@ -82,9 +109,10 @@ export class WebSampleReader {
       gravity = this.gravityLP;
       userAccel = sub(raw, gravity);
     }
-    const k = this.rotationSign * DEG;
-    const rotationRate = [(rr.beta ?? 0) * k, (rr.gamma ?? 0) * k, (rr.alpha ?? 0) * k];
     const t = (e.timeStamp ?? 0) / 1000;
+    if (acc) this.learnAxes(t, gravity, userAccel, rr);
+    const k = this.rotationSign * DEG;
+    const rotationRate = AXIS_ORDERS[this.axes](rr).map((x) => x * k);
     this.lastT = t;
     return {
       t,
@@ -103,6 +131,36 @@ export class WebSampleReader {
     };
   }
 }
+
+/**
+ * Learns the rotation axis order from how gravity turns between readings.
+ * Uses only readings where the phone feels its weight and is turning, and
+ * settles on an order once one predicts the turning at least three times
+ * better than the other over 40 such readings.
+ */
+WebSampleReader.prototype.learnAxes = function learnAxes(t, gravity, userAccel, rr) {
+  const prev = this.prev;
+  this.prev = { t, gravity, rr };
+  if (this.axesSource === 'learned' || !prev) return;
+  const dt = t - prev.t;
+  if (!(dt > 0.005 && dt < 0.05)) return;
+  const felt = len(gravity.map((g, i) => g + userAccel[i]));
+  const dg = sub(gravity, prev.gravity).map((x) => x / dt);
+  if (felt < 0.5 || len(dg) < 0.2) return;
+  for (const order of ['spec', 'ios']) {
+    const w = AXIS_ORDERS[order](prev.rr).map((x) => x * DEG);
+    const predicted = scale(cross(w, prev.gravity), -1);
+    this.axisError[order] += len(sub(predicted, dg)) ** 2;
+  }
+  this.axisSamples += 1;
+  if (this.axisSamples >= 40) {
+    const { spec, ios } = this.axisError;
+    if (Math.min(spec, ios) * 3 < Math.max(spec, ios)) {
+      this.axes = ios < spec ? 'ios' : 'spec';
+      this.axesSource = 'learned';
+    }
+  }
+};
 
 /** Total acceleration in g from a converted sample: near 0 in free fall. */
 export const totalG = (s) => len(s.gravity.map((g, i) => g + s.userAccel[i]));

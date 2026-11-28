@@ -4,7 +4,7 @@
 // It also measures what the spike needs: the real delivery rate, gravity's
 // sign, whether acceleration without gravity arrives, and the spin direction.
 import { toCSV, parseCSV, setMeta } from '../shared/csv.mjs';
-import { WebSampleReader, totalG, G } from '../shared/sample.mjs';
+import { WebSampleReader, totalG, G, AXIS_ORDERS } from '../shared/sample.mjs';
 import { FlightTracker, LiveAttitude, measure, flightInWorld, peakHeight, LIMITS, Q_IDENTITY } from '../shared/flight.mjs';
 import { PhoneCanvas, drawLive, drawFlight } from './view.mjs';
 
@@ -137,7 +137,8 @@ function onMotion(e) {
     save(AUTO_WINDOW);
   }
 
-  if (spinCheck) spinCheck.alpha += (e.rotationRate?.alpha ?? 0) * dt;
+  // The turn about the screen axis, in the browser's own sign, by the axis order the reader uses.
+  if (spinCheck) spinCheck.z += AXIS_ORDERS[reader.axes](e.rotationRate ?? {})[2] * dt;
   liveSample = { a, w };
 
   // What the app would make of it, for the live view.
@@ -201,18 +202,19 @@ setInterval(() => {
   $('acc').textContent = stats.events ? `${Math.round(share * 100)}% of events` : '–';
   $('acc').classList.toggle('warn', stats.events > 60 && share < 0.9);
   const rep = median(stats.reported.slice(-120));
-  $('interval').textContent = Number.isFinite(rep) ? `${rep.toFixed(1)} ms` : '–';
+  $('interval').textContent = Number.isFinite(rep) ? (rep < 1 ? `${(rep * 1000).toFixed(1)} ms (sent in seconds)` : `${rep.toFixed(1)} ms`) : '–';
+  $('axes').textContent = `${reader.axes === 'ios' ? "Safari's order" : 'spec order'}, ${reader.axesSource === 'learned' ? 'confirmed by motion' : 'guessed: tilt the phone to confirm'}`;
 }, 100);
 
 // ---- spin check ----
 $('spin-check').addEventListener('click', () => {
   if (!spinCheck) {
-    spinCheck = { alpha: 0 };
+    spinCheck = { z: 0 };
     $('spin-check').textContent = 'Done';
     $('spin').textContent = 'Flat, screen up: turn it a quarter turn to the left, then tap Done';
     return;
   }
-  const turned = spinCheck.alpha;
+  const turned = spinCheck.z;
   spinCheck = null;
   $('spin-check').textContent = 'Check spin direction';
   if (Math.abs(turned) < 45) {
@@ -270,7 +272,7 @@ function save(windowSeconds) {
   const meta = {
     label, quality, note: $('note').value, platform: 'web',
     device: `web · ${navigator.userAgent}`,
-    system: `gravity sign ${reader.sign ?? 'unset'}, rotation sign ${reader.rotationSign}, flat ${Math.round(liveAttitude.referenceTilt)}° from level`,
+    system: `gravity sign ${reader.sign ?? 'unset'}, rotation sign ${reader.rotationSign}, rotation axes ${reader.axes} (${reader.axesSource}), flat ${Math.round(liveAttitude.referenceTilt)}° from level`,
     created,
   };
   const id = `${created.replace(/[-:]/g, '').replace(/\.\d+Z$/, '')}-${label}-${quality}-web`;
@@ -482,10 +484,12 @@ $('report').addEventListener('click', () => {
     userAgent: navigator.userAgent,
     events: stats.events,
     measuredIntervalMs: { p10: pct(0.1), median: pct(0.5), p90: pct(0.9), max: sorted.length ? +sorted[sorted.length - 1].toFixed(2) : null },
-    reportedIntervalMs: Number.isFinite(median(stats.reported)) ? +median(stats.reported).toFixed(2) : null,
+    // The spec says milliseconds; Safari reports seconds (0.0167). Timings use timestamps either way.
+    reportedInterval: Number.isFinite(median(stats.reported)) ? { median: +median(stats.reported).toPrecision(3), unit: median(stats.reported) < 1 ? 's' : 'ms' } : null,
     gravitySign: reader.sign === null ? 'not calibrated' : reader.sign === -1 ? 'spec' : 'opposite to spec',
     accelerationWithoutGravityShare: stats.events ? +(stats.withAcc / stats.events).toFixed(3) : null,
     spinCheck: stats.spinCheck ?? 'not done',
+    rotationAxes: { order: reader.axes === 'ios' ? 'alpha x, beta y, gamma z (Safari)' : 'beta x, gamma y, alpha z (spec)', source: reader.axesSource, readings: reader.axisSamples },
     wakeLock: wakeLock ? 'held' : 'unavailable',
     recordingsSaved: stats.saved,
   };

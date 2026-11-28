@@ -32,6 +32,10 @@ export class MotionService {
     const saved = loadCalibration();
     if (saved && (saved.sign === 1 || saved.sign === -1)) this.reader.sign = saved.sign;
     if (saved && (saved.rotationSign === 1 || saved.rotationSign === -1)) this.reader.rotationSign = saved.rotationSign;
+    if (saved && (saved.axes === 'ios' || saved.axes === 'spec')) {
+      this.reader.axes = saved.axes;
+      this.reader.axesSource = 'learned';
+    }
     this.onEvent = null;
     this.running = false;
     this.simulating = null;
@@ -86,10 +90,17 @@ export class MotionService {
 
   onMotion(e) {
     if (!this.running || this.simulating) return;
-    if (!this.reader.calibrated && this.reader.calibrate(e, CALIBRATE)) {
-      saveCalibration({ sign: this.reader.sign, rotationSign: this.reader.rotationSign });
-    }
-    this.push(this.reader.convert(e));
+    const r = this.reader;
+    const learned = r.axesSource === 'learned';
+    if (!r.calibrated && r.calibrate(e, CALIBRATE)) this.saveCalibration();
+    const s = r.convert(e);
+    if (!learned && r.axesSource === 'learned') this.saveCalibration();
+    this.push(s);
+  }
+
+  saveCalibration() {
+    const r = this.reader;
+    saveCalibration({ sign: r.sign, rotationSign: r.rotationSign, axes: r.axesSource === 'learned' ? r.axes : null });
   }
 
   push(s) {
