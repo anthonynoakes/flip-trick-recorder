@@ -5,7 +5,7 @@
 // journeys); the data is game-data.json, a copy of data/game-data.json.
 import { Copy, seconds } from './copy.mjs';
 import {
-  C, POSE, PIXELS, pixelIcon, drawPhone, drawCushion, stageGeometry, drawScenery, STAGE_HEIGHT,
+  C, POSE, PIXELS, pixelIcon, drawPhone, drawCushion, label, tiltPose, tiltFromFlat, stageGeometry, drawScenery, STAGE_HEIGHT,
   demoPose, recipePose, frameOrientation,
 } from './phone.mjs';
 import { MotionService } from './motion.mjs';
@@ -849,7 +849,7 @@ function phaseHoldStill(trick) {
     <p class="body">${S.armed ? Copy.steadyBody : Copy.settlingBody}</p>
     ${note ? `<p class="meta" style="color:${C.coralLight}">${note}</p>` : ''}
     <div class="spacer"></div>
-    ${canvas(S.armed ? 'holdHappy' : 'holdCalm', 200, ' role="img" aria-label="The phone lying flat in the hand."')}
+    ${canvas('holdLive', 200, ' role="img" aria-label="Your phone as it is now, over a dashed outline of where it should be: flat, screen up."')}
     <div class="center">${steadinessBar()}</div>
     ${calibrationLine()}
     <div class="spacer"></div>
@@ -1065,8 +1065,21 @@ const still = (fn) => (cv) => {
   fn(c);
 };
 const DRAW = {
-  holdCalm: still(({ ctx, w, h }) => drawPhone(ctx, { cx: w / 2, cy: h / 2, s: 1.3, orientation: POSE.flat, camera: POSE.lookDown, face: 'calm' })),
-  holdHappy: still(({ ctx, w, h }) => drawPhone(ctx, { cx: w / 2, cy: h / 2, s: 1.3, orientation: POSE.flat, camera: POSE.lookDown, face: 'happy' })),
+  // Hold still: the phone as it is now, live, and over it a dashed outline of
+  // where it should be (flat, screen up). Lining them up is lying flat.
+  holdLive(cv) {
+    const c = setup(cv);
+    drawers.push(() => {
+      const g = motion.gravity;
+      c.clear();
+      drawPhone(c.ctx, { cx: c.w / 2, cy: c.h / 2, s: 1.3, orientation: tiltPose(g), camera: POSE.lookDown, face: S.armed ? 'happy' : 'calm' });
+      drawPhone(c.ctx, { cx: c.w / 2, cy: c.h / 2, s: 1.3, orientation: POSE.flat, camera: POSE.lookDown, face: 'blank', ghost: true });
+      if (g) {
+        const tilt = Math.round(tiltFromFlat(g));
+        label(c.ctx, Copy.tiltFromFlat(tilt), c.w - 4, 14, { color: tilt <= 30 ? C.text2 : C.coralLight, align: 'right' });
+      }
+    });
+  },
   phoneHappy: still(({ ctx, w, h }) => drawPhone(ctx, { cx: w / 2, cy: h / 2, s: 0.6, face: 'happy' })),
   sleepy: still(({ ctx, w, h }) => {
     drawCushion(ctx, w / 2, h - 34);

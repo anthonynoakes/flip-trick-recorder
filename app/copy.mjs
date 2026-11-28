@@ -74,6 +74,7 @@ export const Copy = {
   steadyBody: 'Take-off spot set. Keep it low. No rush, there is no countdown.',
   steadinessA11y: (filled) => `Steadiness: ${filled} of 8`,
   watchDemoAgain: 'Watch the demo again',
+  tiltFromFlat: (d) => (d <= 5 ? 'Flat' : `${d}° from flat`), // WEB, DRAFT
   orientation: (o) => ({ screenUp: 'screen up', faceDown: 'face down', onEdge: 'on its edge' })[o],
   holdRecipe(t) {
     const turn = t.rotation ? `${t.rotation.degrees}°` : 'no turn';

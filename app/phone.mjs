@@ -5,7 +5,7 @@
 // the device axes, so measured attitude can drive it in the replay.
 //
 // Display world: X right, Y up, Z towards the viewer.
-import { qmul, qaxis, qrot } from '../shared/flight.mjs';
+import { qmul, qaxis, qrot, LiveAttitude } from '../shared/flight.mjs';
 
 export const C = {
   ground: '#1B1247', card: '#251B60', divider: '#3A2E86', text: '#FFF3D1', text2: '#B9B0F0',
@@ -27,6 +27,21 @@ export const POSE = {
   lookDown: qmul(qaxis(X, rad(38)), qaxis(Y, rad(-28))),
   lookLevel: qaxis(X, rad(8)),
 };
+
+/**
+ * The phone's pose from gravity alone (its tilt; turning about the vertical
+ * doesn't matter for Hold still), in the display world. Flat, screen up gives
+ * POSE.flat. Gravity is the reader's, in the device frame, pointing down.
+ */
+export function tiltPose(gravity) {
+  return qmul(POSE.flat, LiveAttitude.fromGravity(gravity ?? [0, 0, -1]));
+}
+/** Degrees between the phone's screen and straight up. */
+export function tiltFromFlat(gravity) {
+  if (!gravity) return 0;
+  const l = Math.hypot(...gravity) || 1;
+  return (Math.acos(Math.max(-1, Math.min(1, -gravity[2] / l))) * 180) / Math.PI;
+}
 
 const HALF = [30, 60, 5.5];
 const FACES = [

@@ -52,6 +52,7 @@ export class MotionService {
     this.shake = new ShakeDetector();
     this.monitor = new CalibrationMonitor();
     this.calState = this.calibration().state;
+    this.gravity = null;
   }
 
   /** Where calibration stands: { state: 'calibrating' | 'check' | 'ok', detail }. */
@@ -96,6 +97,7 @@ export class MotionService {
 
   start(onEvent) {
     this.stop();
+    this.gravity = null;
     this.onEvent = onEvent;
     this.tracker = new FlightTracker(this.data.sensing.web, this.data.limits);
     this.level = -1;
@@ -148,6 +150,8 @@ export class MotionService {
   }
 
   push(s) {
+    // The latest gravity in the phone's frame, for the live drawing on Hold still.
+    this.gravity = s.gravity;
     const t = this.tracker;
     const event = t.push(s);
     if (t.phase === 'settling' || t.phase === 'steady') {
