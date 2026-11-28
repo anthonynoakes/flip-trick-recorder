@@ -1,0 +1,135 @@
+{
+  "version": "0.2",
+  "note": "Runtime data for the Daily Three example. Rules follow the app spec v0.1 and handoff/game-data.json. Every sensing and scoring number is a placeholder until recorded test flips set it.",
+  "limits": {
+    "hangTimeCapSeconds": 0.5,
+    "minHangTimeSeconds": 0.1,
+    "maxFlightSeconds": 1.2,
+    "dropBelowMeters": 0.15
+  },
+  "scoring": {
+    "starBands": [
+      1.0,
+      0.6,
+      0.25
+    ],
+    "defaultMargins": {
+      "turnDegrees": 25,
+      "offAxisDegrees": 30,
+      "stillnessDegrees": 30,
+      "catchZoneMeters": 0.2
+    }
+  },
+  "sensing": {
+    "note": "One profile per platform. ios is Core Motion at 100 Hz. web is Safari's devicemotion at about 60 Hz: its values are copies of ios until the web sensor spike measures real recordings.",
+    "ios": {
+      "sampleRateHz": 100,
+      "steadyMaxUserAccelG": 0.05,
+      "steadyMaxRotationRate": 0.25,
+      "flatMinGravity": 0.85,
+      "steadyFillSeconds": 1.0,
+      "launchWindowSeconds": 0.8,
+      "freeFallThresholdG": 0.3,
+      "spinLeakRadiusMeters": 0.03,
+      "freeFallConfirmSeconds": 0.05,
+      "contactThresholdG": 0.7,
+      "contactConfirmSamples": 2,
+      "softCatchMaxPeakG": 5.0,
+      "impactWindowSeconds": 0.15,
+      "settleMaxRotationRate": 0.8,
+      "settleMaxUserAccelG": 0.2,
+      "settleHoldSeconds": 0.25,
+      "settleTimeoutSeconds": 2.0,
+      "orientationMinGravity": 0.6
+    },
+    "web": {
+      "sampleRateHz": 60,
+      "steadyMaxUserAccelG": 0.05,
+      "steadyMaxRotationRate": 0.25,
+      "flatMinGravity": 0.85,
+      "steadyFillSeconds": 1.0,
+      "launchWindowSeconds": 0.8,
+      "freeFallThresholdG": 0.3,
+      "spinLeakRadiusMeters": 0.03,
+      "freeFallConfirmSeconds": 0.05,
+      "contactThresholdG": 0.7,
+      "contactConfirmSamples": 2,
+      "softCatchMaxPeakG": 5.0,
+      "impactWindowSeconds": 0.15,
+      "settleMaxRotationRate": 0.8,
+      "settleMaxUserAccelG": 0.2,
+      "settleHoldSeconds": 0.25,
+      "settleTimeoutSeconds": 2.0,
+      "orientationMinGravity": 0.6
+    }
+  },
+  "tricks": [
+    {
+      "id": "the-hop",
+      "name": "The Hop",
+      "family": "hangTime",
+      "rotation": null,
+      "hangTime": {
+        "target": 0.25,
+        "min": 0.17,
+        "max": 0.33
+      },
+      "caught": "screenUp",
+      "catchZone": true,
+      "starBar": 1,
+      "demoHangTimeSeconds": 0.25,
+      "prompt": "The Hop: a low hop with no turn, caught screen up, right where it left your hand.",
+      "airCaption": "a low hop, no turn",
+      "recipeLine": "No turn · 0.25 s · caught screen up"
+    },
+    {
+      "id": "the-float",
+      "name": "The Float",
+      "family": "hangTime",
+      "rotation": null,
+      "hangTime": {
+        "target": 0.45,
+        "min": 0.4,
+        "max": 0.5
+      },
+      "caught": "screenUp",
+      "catchZone": true,
+      "starBar": 1,
+      "margins": {
+        "stillnessDegrees": 25
+      },
+      "demoHangTimeSeconds": 0.45,
+      "prompt": "The Float: a level hop with no turn, timed to hit its window, caught screen up, right where it left your hand.",
+      "airCaption": "a level float, no turn",
+      "recipeLine": "No turn · 0.40–0.50 s · caught screen up"
+    },
+    {
+      "id": "half-spin",
+      "name": "Half Spin",
+      "family": "spin",
+      "rotation": {
+        "axis": "flat",
+        "degrees": 180
+      },
+      "hangTime": null,
+      "caught": "screenUp",
+      "catchZone": true,
+      "starBar": 2,
+      "demoHangTimeSeconds": 0.35,
+      "prompt": "Half Spin: a low flat half turn, caught screen up, right where it left your hand.",
+      "airCaption": "a flat half turn",
+      "recipeLine": "Flat 180° · caught screen up"
+    }
+  ],
+  "dailyThree": {
+    "lives": 3,
+    "epoch": "2026-10-18",
+    "sets": [
+      {
+        "easy": "the-hop",
+        "medium": "the-float",
+        "hard": "half-spin"
+      }
+    ]
+  }
+}
