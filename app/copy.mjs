@@ -292,6 +292,17 @@ export const Copy = {
   allClearedTitle: 'All three journeys cleared.', // DRAFT
   allClearedBody: 'Every journey is done. Daily Three has a new set each day.', // DRAFT
 
+  // calibration. WEB, DRAFT
+  calibrating: 'Calibrating: lay it flat, screen up, and hold still.',
+  calibratingAfterShake: 'Shake felt. Calibrating again: lay it flat, screen up, and hold still.',
+  calibrated: 'Calibrated · shake to recalibrate',
+  calibrationOff: 'Calibration looks off · shake to recalibrate',
+  sensors: 'Sensors',
+  sensorsState: (state) => ({ calibrating: 'Not calibrated yet', ok: 'Calibrated', check: 'Looks off' })[state],
+  sensorsSub: 'Shake the phone on the hold-still screen to recalibrate.',
+  recalibrate: 'Recalibrate',
+  recalibrated: 'Calibration cleared. The next hold still learns it again.',
+
   // web test build. WEB
   testEyebrow: 'Web test build',
   simulateEyebrow: 'Test: simulate a flip',

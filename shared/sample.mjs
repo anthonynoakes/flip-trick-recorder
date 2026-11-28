@@ -48,7 +48,11 @@ export class WebSampleReader {
     /** 'guess' until the motion has shown which order is right, then 'learned'. */
     this.axesSource = 'guess';
     this.axisError = { spec: 0, ios: 0 };
+    /** The same errors, fading, so a learned order that stops fitting shows up. */
+    this.recentAxisError = { spec: 0, ios: 0 };
     this.axisSamples = 0;
+    /** True when the order in use has stopped fitting the motion: time to recalibrate. */
+    this.axesSuspect = false;
     this.prev = null;
   }
 
@@ -61,6 +65,18 @@ export class WebSampleReader {
     this.sign = null;
     this.restZ = [];
     this.gravityLP = null;
+  }
+
+  /** Forgets everything learned (gravity's sign and the axis order), as a shake to recalibrate does. */
+  resetAll() {
+    this.reset();
+    this.axes = guessAxisOrder();
+    this.axesSource = 'guess';
+    this.axisError = { spec: 0, ios: 0 };
+    this.recentAxisError = { spec: 0, ios: 0 };
+    this.axisSamples = 0;
+    this.axesSuspect = false;
+    this.prev = null;
   }
 
   /**
@@ -141,7 +157,7 @@ export class WebSampleReader {
 WebSampleReader.prototype.learnAxes = function learnAxes(t, gravity, userAccel, rr) {
   const prev = this.prev;
   this.prev = { t, gravity, rr };
-  if (this.axesSource === 'learned' || !prev) return;
+  if (!prev) return;
   const dt = t - prev.t;
   if (!(dt > 0.005 && dt < 0.05)) return;
   const felt = len(gravity.map((g, i) => g + userAccel[i]));
@@ -150,16 +166,24 @@ WebSampleReader.prototype.learnAxes = function learnAxes(t, gravity, userAccel, 
   for (const order of ['spec', 'ios']) {
     const w = AXIS_ORDERS[order](prev.rr).map((x) => x * DEG);
     const predicted = scale(cross(w, prev.gravity), -1);
-    this.axisError[order] += len(sub(predicted, dg)) ** 2;
+    const e = len(sub(predicted, dg)) ** 2;
+    this.axisError[order] += e;
+    this.recentAxisError[order] = this.recentAxisError[order] * 0.97 + e;
   }
   this.axisSamples += 1;
-  if (this.axisSamples >= 40) {
-    const { spec, ios } = this.axisError;
-    if (Math.min(spec, ios) * 3 < Math.max(spec, ios)) {
-      this.axes = ios < spec ? 'ios' : 'spec';
-      this.axesSource = 'learned';
+  if (this.axesSource !== 'learned') {
+    if (this.axisSamples >= 40) {
+      const { spec, ios } = this.axisError;
+      if (Math.min(spec, ios) * 3 < Math.max(spec, ios)) {
+        this.axes = ios < spec ? 'ios' : 'spec';
+        this.axesSource = 'learned';
+      }
     }
+    return;
   }
+  // Keep watching: if the other order now fits far better, the calibration is off.
+  const other = this.axes === 'ios' ? 'spec' : 'ios';
+  this.axesSuspect = this.recentAxisError[other] * 3 < this.recentAxisError[this.axes];
 };
 
 /** Total acceleration in g from a converted sample: near 0 in free fall. */

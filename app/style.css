@@ -144,3 +144,11 @@ p.center { display: block; }
 .levelrow.selected .pick { border-color: var(--cyan); }
 .levelrow.dimmed { opacity: 0.55; }
 .levelrow .link { margin-top: 8px; }
+
+/* Calibration: a square that reads at a glance, then the words. */
+.calib { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 13px; color: var(--text-2); margin: -4px 0 0; }
+.calib i { width: 10px; height: 10px; flex: none; background: var(--yellow); }
+.calib.ok i { background: var(--cyan); }
+.calib.check { color: var(--coral-light); }
+.calib.check i { background: var(--coral); }
+.calib.inline { display: inline-flex; margin: 0 0 0 8px; font-size: 12px; font-weight: 700; }

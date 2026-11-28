@@ -63,6 +63,9 @@ const S = {
   safePlayReturn: 'home',
   hapticsOn: store.get('haptics', true),
   shareNote: '',
+  calibration: motion.calibration().state, // calibrating, ok, check
+  justShook: false,
+  settingsNote: '',
 };
 
 function loadDay() {
@@ -118,6 +121,8 @@ const displayedStreaks = () => R.currentStreaks(S.streaks, S.today);
 const A = {
   settings() {
     S.settingsReturn = S.screen;
+    S.settingsNote = '';
+    S.calibration = motion.calibration().state;
     S.screen = 'settings';
     render();
   },
@@ -388,6 +393,13 @@ const A = {
     S.screen = 'home';
     render();
   },
+  recalibrate() {
+    motion.recalibrate();
+    S.calibration = motion.calibration().state;
+    S.justShook = false;
+    S.settingsNote = Copy.recalibrated;
+    render();
+  },
   resetToday() {
     stopMotion();
     const before = store.get('streaksBeforeToday', null);
@@ -419,6 +431,18 @@ function stopMotion() {
 function handleMotion(ev) {
   if (S.screen !== 'level' || S.phase !== 'holdStill') return;
   switch (ev.type) {
+    case 'shake':
+      S.justShook = true;
+      S.armed = false;
+      S.steadiness = 0;
+      if (S.hapticsOn) navigator.vibrate?.([30, 40, 30]);
+      render();
+      break;
+    case 'calibration':
+      S.calibration = ev.state;
+      if (ev.state === 'ok') S.justShook = false;
+      updateCalibration();
+      break;
     case 'steadiness':
       S.steadiness = ev.level;
       updateBar();
@@ -548,7 +572,9 @@ function screenSettings() {
     <div class="list">
       <button class="setting" data-action="safePlay"><span><b>${Copy.safePlay}</b><br><span class="meta">${Copy.safePlaySub}</span></span>${pixelIcon(['##...', '.##..', '..##.', '...##', '..##.', '.##..', '##...'], C.text2, 10, 14)}</button>
       ${haptics}
+      <div class="setting"><span><b>${Copy.sensors}</b> <span class="calib inline ${S.calibration}"><i aria-hidden="true"></i>${Copy.sensorsState(S.calibration)}</span><br><span class="meta">${Copy.sensorsSub}</span></span><button class="link" data-action="recalibrate">${Copy.recalibrate}</button></div>
     </div>
+    ${S.settingsNote ? `<p class="meta">${esc(S.settingsNote)}</p>` : ''}
     <div class="spacer"></div>
     <div class="test">${eyebrow(Copy.testEyebrow, C.coralLight)}${links([[Copy.recorderLink, null, '../recorder/'], [Copy.resetToday, 'resetToday'], [Copy.resetJourneys, 'resetJourneys']])}</div>
     <p class="meta center">${Copy.settingsFooter(VERSION)}</p>
@@ -799,6 +825,22 @@ function updateBar() {
   bar.setAttribute('aria-label', Copy.steadinessA11y(S.armed ? 8 : S.steadiness));
 }
 
+/** Where calibration stands, under the steadiness bar. A shake starts it again. */
+function calibrationText() {
+  if (S.calibration === 'ok') return Copy.calibrated;
+  if (S.calibration === 'check') return Copy.calibrationOff;
+  return S.justShook ? Copy.calibratingAfterShake : Copy.calibrating;
+}
+function calibrationLine() {
+  return `<p class="calib ${S.calibration}" id="calib" role="status"><i aria-hidden="true"></i><span>${esc(calibrationText())}</span></p>`;
+}
+function updateCalibration() {
+  const el = document.getElementById('calib');
+  if (!el) return;
+  el.className = `calib ${S.calibration}`;
+  el.querySelector('span').textContent = calibrationText();
+}
+
 function phaseHoldStill(trick) {
   const note = { asking: Copy.motionAsking, denied: Copy.motionDenied, unsupported: Copy.motionMissing, insecure: Copy.motionInsecure }[S.motionStatus];
   const sims = variantsFor(trick).map((v) => `<button class="chip" data-action="simulate" data-variant="${v}">${VARIANT_LABELS[v]}</button>`).join('');
@@ -809,6 +851,7 @@ function phaseHoldStill(trick) {
     <div class="spacer"></div>
     ${canvas(S.armed ? 'holdHappy' : 'holdCalm', 200, ' role="img" aria-label="The phone lying flat in the hand."')}
     <div class="center">${steadinessBar()}</div>
+    ${calibrationLine()}
     <div class="spacer"></div>
     <p class="meta center">${esc(Copy.holdRecipe(trick))}</p>
     <div class="sim">${eyebrow(Copy.simulateEyebrow, C.coralLight)}<div class="chips">${sims}</div></div>

@@ -7,6 +7,7 @@ import { toCSV, parseCSV, setMeta } from '../shared/csv.mjs';
 import { WebSampleReader, totalG, G, AXIS_ORDERS } from '../shared/sample.mjs';
 import { FlightTracker, LiveAttitude, measure, flightInWorld, peakHeight, LIMITS, Q_IDENTITY } from '../shared/flight.mjs';
 import { PhoneCanvas, drawLive, drawFlight } from './view.mjs';
+import { ShakeDetector, CalibrationMonitor, calibrationState } from '../shared/calibration.mjs';
 
 const LABELS = [
   ['the-hop', 'The Hop'], ['the-float', 'The Float'], ['still-hop', 'Still Hop'],
@@ -142,6 +143,12 @@ function onMotion(e) {
   liveSample = { a, w };
 
   // What the app would make of it, for the live view.
+  monitor.push(s);
+  if (!flatSetting && shake.push(s)) {
+    shookAt = s.t;
+    startSetFlat(true);
+    navigator.vibrate?.([30, 40, 30]);
+  }
   const event = tracker.push(s);
   if (tracker.results.length > 5) tracker.results.splice(0, tracker.results.length - 5);
   liveAttitude.push(s, dt, tracker.phase === 'steady');
@@ -181,8 +188,19 @@ const median = (xs) => {
   const s = [...xs].sort((a, b) => a - b);
   return s[Math.floor(s.length / 2)];
 };
+function showCalibration() {
+  const { state, detail } = flatSetting ? { state: 'calibrating' } : calibrationState(reader, monitor);
+  const text = {
+    calibrating: flatSetting ? (shookAt !== null ? 'Shake felt. Calibrating: hold it still, screen up…' : 'Calibrating: hold it still, screen up…') : 'Calibrating: lay it flat, screen up, and hold still.',
+    ok: 'Calibrated · shake to recalibrate',
+    check: `Calibration looks off: ${detail} · shake to recalibrate`,
+  }[state];
+  $('calib').className = `calib ${state}`;
+  $('calib').querySelector('span').textContent = text;
+}
 setInterval(() => {
   if (!liveSample) return;
+  showCalibration();
   const recent = stats.intervals.slice(-120);
   const ms = median(recent);
   $('rate').textContent = Number.isFinite(ms) ? `${(1000 / ms).toFixed(0)} Hz` : '–';
@@ -230,12 +248,22 @@ $('spin-check').addEventListener('click', () => {
 // ---- set flat: a table or a palm becomes the flat pose ----
 const PALM = { flatShare: 0.7, maxRate: 10, tolerance: 0.6 };
 let flatSetting = null; // { started, gravity: [] } while the button is working
-$('set-flat').addEventListener('click', () => {
+// A shake starts calibration again from nothing: gravity's sign, the axis order, and flat.
+const shake = new ShakeDetector();
+const monitor = new CalibrationMonitor();
+let shookAt = null;
+$('set-flat').addEventListener('click', () => startSetFlat(false));
+function startSetFlat(everything) {
   flatSetting = { started: null, gravity: [] };
-  reader.reset();
+  if (everything) {
+    reader.resetAll();
+    monitor.reset();
+    tracker.rearm();
+    landed = null;
+  } else reader.reset();
   $('set-flat').disabled = true;
-  $('flat').textContent = 'hold it still, screen up…';
-});
+  $('flat').textContent = everything ? 'shake felt: hold it still, screen up…' : 'hold it still, screen up…';
+}
 function settingFlat(s) {
   flatSetting.started ??= s.t;
   const still = Math.hypot(...s.userAccel) < 0.06 && Math.hypot(...s.rotationRate) < 0.2;

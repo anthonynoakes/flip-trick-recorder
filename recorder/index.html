@@ -22,6 +22,7 @@
     <section id="live" hidden>
       <div class="bar" id="bar" aria-label="Steadiness"></div>
       <p class="status" id="status">Lay the phone flat, screen up, and hold still</p>
+      <p class="calib calibrating" id="calib" role="status"><i aria-hidden="true"></i><span>Calibrating: lay it flat, screen up, and hold still.</span></p>
       <canvas id="live-view" class="view" aria-label="Where the app thinks the phone is"></canvas>
       <p class="legend"><i class="sw screen"></i>screen <i class="sw back"></i>back <i class="sw top"></i>top edge · ruler in cm</p>
       <div class="stats">
@@ -39,7 +40,7 @@
         <dt>Flat</dt><dd id="flat">level (not set)</dd>
       </dl>
       <button id="set-flat" class="outlined">Set flat</button>
-      <p class="meta">Hold the phone still, screen up, on a table or in your palm, and tap Set flat. The drawing treats that pose as flat, and gravity's sign is checked again.</p>
+      <p class="meta">Hold the phone still, screen up, on a table or in your palm, and tap Set flat. The drawing treats that pose as flat, and gravity's sign is checked again. Shaking the phone does the same and also relearns the rotation axes.</p>
       <button id="spin-check" class="outlined">Check spin direction</button>
     </section>
 

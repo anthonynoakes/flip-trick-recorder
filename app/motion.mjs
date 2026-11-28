@@ -5,6 +5,7 @@
 // testing the flow without moving the phone.
 import { WebSampleReader } from '../shared/sample.mjs';
 import { FlightTracker } from '../shared/flight.mjs';
+import { ShakeDetector, CalibrationMonitor, calibrationState } from '../shared/calibration.mjs';
 
 const CALIBRATION_KEY = 'flip-trick.calibration';
 // A palm is rarely dead level; the detector arms within about 30° of it.
@@ -15,6 +16,13 @@ function loadCalibration() {
     return JSON.parse(localStorage.getItem(CALIBRATION_KEY)) ?? null;
   } catch {
     return null;
+  }
+}
+function forgetCalibration() {
+  try {
+    localStorage.removeItem(CALIBRATION_KEY);
+  } catch {
+    // nothing saved
   }
 }
 function saveCalibration(c) {
@@ -41,6 +49,35 @@ export class MotionService {
     this.simulating = null;
     this.wakeLock = null;
     this.handler = (e) => this.onMotion(e);
+    this.shake = new ShakeDetector();
+    this.monitor = new CalibrationMonitor();
+    this.calState = this.calibration().state;
+  }
+
+  /** Where calibration stands: { state: 'calibrating' | 'check' | 'ok', detail }. */
+  calibration() {
+    return calibrationState(this.reader, this.monitor);
+  }
+
+  /** Forgets the calibration; the next readings learn it again. A shake does this. */
+  recalibrate() {
+    this.reader.resetAll();
+    this.monitor.reset();
+    this.shake.reset();
+    forgetCalibration();
+    if (this.running) {
+      this.tracker = new FlightTracker(this.data.sensing.web, this.data.limits);
+      this.level = -1;
+    }
+    this.emitCalibration(true);
+  }
+
+  emitCalibration(force = false) {
+    const { state } = this.calibration();
+    if (force || state !== this.calState) {
+      this.calState = state;
+      this.onEvent?.({ type: 'calibration', state });
+    }
   }
 
   /** 'unsupported', 'insecure', 'denied' or 'granted'. Must run inside a tap on iOS. */
@@ -95,6 +132,13 @@ export class MotionService {
     if (!r.calibrated && r.calibrate(e, CALIBRATE)) this.saveCalibration();
     const s = r.convert(e);
     if (!learned && r.axesSource === 'learned') this.saveCalibration();
+    this.monitor.push(s);
+    if (this.shake.push(s)) {
+      this.onEvent?.({ type: 'shake' });
+      this.recalibrate();
+      return;
+    }
+    this.emitCalibration();
     this.push(s);
   }
 
