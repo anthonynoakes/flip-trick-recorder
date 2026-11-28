@@ -4,13 +4,13 @@
 // the data is game-data.json, a copy of data/game-data.json.
 import { Copy, seconds } from './copy.mjs';
 import {
-  C, POSE, PIXELS, pixelIcon, drawPhone, drawCushion, label, stageGeometry, drawScenery, STAGE_HEIGHT,
+  C, POSE, PIXELS, pixelIcon, drawPhone, stageGeometry, drawScenery, STAGE_HEIGHT,
   demoPose, recipePose, frameOrientation,
 } from './phone.mjs';
 import { MotionService } from './motion.mjs';
 import * as R from '../shared/rules.mjs';
 import { qmul } from '../shared/flight.mjs';
-import { synth, variant, VARIANTS, VARIANT_LABELS } from '../shared/synthetic.mjs';
+import { synth, variant, variantsFor, VARIANT_LABELS, PANEL } from '../shared/synthetic.mjs';
 
 const VERSION = '0.3 web';
 const data = await (await fetch('./game-data.json')).json();
@@ -45,7 +45,7 @@ const S = {
   streaks: store.get('streaks', R.newStreaks()),
   summary: null,
   screen: 'daily', // daily, level, dailyResult, settings, safePlay
-  phase: 'demo', // demo, holdStill, result, replay
+  phase: 'demo', // demo, holdStill, result (with its replay)
   lastResult: null,
   steadiness: 0,
   armed: false,
@@ -202,21 +202,13 @@ const A = {
     if (dayIsOver()) A.finishDay();
     else A.nextLevel();
   },
-  openReplay() {
-    S.phase = 'replay';
-    render();
-  },
-  closeReplay() {
-    S.phase = 'result';
-    render();
-  },
   simulate(ds) {
     const trick = currentTrick();
     if (!trick) return;
     S.steadiness = 0;
     S.armed = false;
     render();
-    motion.simulate(synth({ ...variant(ds.variant, trick), rate: data.sensing.web.sampleRateHz }));
+    motion.simulate(synth({ ...variant(ds.variant, trick), rate: data.sensing.web.sampleRateHz, ...PANEL }));
   },
   async share() {
     const text = S.summary.shareText;
@@ -405,8 +397,7 @@ function screenLevel() {
   if (S.phase === 'demo') body = phaseDemo(trick);
   else if (S.phase === 'holdStill') body = phaseHoldStill(trick);
   else if (S.phase === 'result') body = phaseResult(S.lastResult);
-  else if (S.phase === 'replay') body = phaseReplay(S.lastResult);
-  return `<div class="level">${S.phase === 'replay' ? '' : levelHeader()}${body}</div>${S.showFlipAgain ? sheetFlipAgain() : ''}`;
+  return `<div class="level">${levelHeader()}${body}</div>${S.showFlipAgain ? sheetFlipAgain() : ''}`;
 }
 
 function phaseDemo(trick) {
@@ -439,7 +430,7 @@ function updateBar() {
 
 function phaseHoldStill(trick) {
   const note = { asking: Copy.motionAsking, denied: Copy.motionDenied, unsupported: Copy.motionMissing, insecure: Copy.motionInsecure }[S.motionStatus];
-  const sims = VARIANTS.map((v) => `<button class="chip" data-action="simulate" data-variant="${v}">${VARIANT_LABELS[v]}</button>`).join('');
+  const sims = variantsFor(trick).map((v) => `<button class="chip" data-action="simulate" data-variant="${v}">${VARIANT_LABELS[v]}</button>`).join('');
   return `<div class="screen inner">
     ${title(S.armed ? Copy.steadyTitle : Copy.settlingTitle)}
     <p class="body">${S.armed ? Copy.steadyBody : Copy.settlingBody}</p>
@@ -483,16 +474,15 @@ function phaseResult(r) {
   const a = S.attempt;
   if (o.kind === 'cleanCatch') {
     const last = dayIsOver() || R.isLastLevel(a);
-    const l = [[Copy.replay, 'openReplay']];
-    if (R.canReflip(a)) l.push([Copy.flipAgain, 'openFlipAgain']);
     return `<div class="screen inner">
       ${title(Copy.cleanTitle)}
       <div class="split">${stars(o.stars, 3, 40, 10)}${canvas('phoneHappy', 90, ' aria-hidden="true"', 90)}</div>
       <p class="lead">${Copy.cleanStatus(o.stars)}</p>
       ${measureRows(r)}
+      ${replayBlock(r)}
       <div class="spacer"></div>
       ${last ? primary(Copy.seeResult, 'seeResultFromClean') : primary(Copy.nextLevel, 'nextLevel')}
-      ${links(l)}
+      ${R.canReflip(a) ? links([[Copy.flipAgain, 'openFlipAgain']]) : ''}
     </div>`;
   }
   if (o.kind === 'underStarBar') {
@@ -504,9 +494,10 @@ function phaseResult(r) {
       ${detail ? `<p class="small">${esc(detail)}</p>` : ''}
       <p class="small">${Copy.reflipCost}</p>
       ${measureRows(r)}
+      ${replayBlock(r)}
       <div class="spacer"></div>
       ${R.canReflip(a) ? primary(Copy.flipAgain, 'openFlipAgain') : ''}
-      ${links([[Copy.replay, 'openReplay'], [Copy.finish, 'finishDay']])}
+      ${links([[Copy.finish, 'finishDay']])}
     </div>`;
   }
   if (o.kind === 'notQuite') {
@@ -518,9 +509,10 @@ function phaseResult(r) {
       ${gauge}
       <p class="status">${Copy.statusMissed}</p>
       <p class="small">${Copy.notQuiteTip(reason)}</p>
+      ${replayBlock(r)}
       <div class="spacer"></div>
       ${primary(dayIsOver() ? Copy.seeResult : Copy.goAgain, 'goAgain')}
-      ${links([[Copy.replay, 'openReplay'], [Copy.demo, 'watchDemo']])}
+      ${links([[Copy.demo, 'watchDemo']])}
     </div>`;
   }
   if (o.kind === 'missedCatch') {
@@ -528,21 +520,21 @@ function phaseResult(r) {
       ${eyebrow(Copy.missedEyebrow, C.coralLight)}
       ${title(Copy.missedTitle)}
       <p class="lead">${Copy.missedBody}</p>
-      ${canvas('missed', 150, ' role="img" aria-label="The phone resting on a cushion, looking sheepish."')}
       ${tipRow(PIXELS.tipCase, Copy.tipCheck)}
       ${tipRow(PIXELS.tipSofa, Copy.tipMoveSoft)}
       <p class="status">${Copy.statusMissed}</p>
+      ${replayBlock(r)}
       <div class="spacer"></div>
       ${outlined(dayIsOver() ? Copy.seeResult : Copy.goAgainWhenReady, 'goAgain')}
       ${links([[Copy.leaveForNow, 'leaveLevel']])}
     </div>`;
   }
-  // too high
+  // too high: the replay shows the flip rising over the height line
   return `<div class="screen inner">
     ${title(Copy.tooHighTitle, 40)}
     <p class="lead">${Copy.tooHighBody}</p>
-    ${canvas('tooHigh', 220, ` role="img" aria-label="Your flip hung for ${seconds(o.seconds)} seconds and rose above the ${seconds(data.limits.hangTimeCapSeconds)} second line."`)}
     <p class="status">${Copy.tooHighStatus}</p>
+    ${replayBlock(r)}
     <div class="spacer"></div>
     ${primary(Copy.goAgain, 'goAgain')}
     ${links([[Copy.demo, 'watchDemo'], [Copy.safePlay, 'safePlay']])}
@@ -559,23 +551,30 @@ function turnGauge(turned, target) {
   </div>`;
 }
 
-const replay = { origin: 0, pausedAt: null, slowMotion: 4, hold: 0.9 };
-function phaseReplay(r) {
+// The replay sits on every result screen, above its buttons: the flip in slow
+// motion over the dashed "perfect" outline, looping, with a pause control.
+const replay = { origin: 0, pausedAt: null, slowMotion: 4, hold: 0.9, height: 230 };
+function replayBlock(r) {
   replay.origin = performance.now() / 1000;
   replay.pausedAt = reduceMotion.matches ? Math.max(r.m.hangTime, 0.05) * replay.slowMotion : null;
-  return `<div class="screen">
-    <div class="topbar"><button class="icon" data-action="closeReplay" aria-label="Back to result">${pixelIcon(PIXELS.back, C.text, 15, 21)}</button></div>
-    ${eyebrow(Copy.replayEyebrow)}
-    ${title(Copy.replayTitle)}
-    <div class="legend"><span><i class="solid"></i>${Copy.legendYours}</span><span><i class="dashed"></i>${Copy.legendPerfect}</span></div>
-    ${canvas('replay', STAGE_HEIGHT, ' role="img" aria-label="Replay of your flip over the perfect outline."')}
-    <div class="scrub"><button class="play" data-action="togglePause" aria-label="${Copy.pauseA11y}" id="pause">${pixelIcon(PIXELS.pause, C.ground, 14, 14)}</button>
-      <div class="progress"><i id="progress"></i></div><b>${seconds(Math.max(r.m.hangTime, 0.05))} s</b></div>
-    <div class="ends big"><span>${Copy.youDegrees(Math.round(r.turned))}</span><span style="color:${C.cyan}">${Copy.perfectDegrees(r.trick.rotation?.degrees ?? 0)}</span></div>
+  const hang = Math.max(r.m.hangTime, 0.05);
+  let ends;
+  if (r.outcome.kind === 'tooHigh') {
+    ends = `<span>${Copy.tooHighYours(r.outcome.seconds)}</span><span style="color:${C.coralLight}">${Copy.tooHighLine}</span>`;
+  } else if (r.trick.rotation) {
+    ends = `<span>${Copy.youDegrees(Math.round(r.turned))}</span><span style="color:${C.cyan}">${Copy.perfectDegrees(r.trick.rotation.degrees)}</span>`;
+  } else {
+    const w = r.trick.hangTime;
+    ends = `<span>${Copy.youSeconds(r.m.hangTime)}</span>${w ? `<span style="color:${C.cyan}">${Copy.perfectSeconds(w.target)}</span>` : ''}`;
+  }
+  return `<section class="replay" aria-label="${Copy.replayTitle}">
+    <div class="row-between">${eyebrow(Copy.replayEyebrow)}<div class="legend"><span><i class="solid"></i>${Copy.legendYours}</span><span><i class="dashed"></i>${Copy.legendPerfect}</span></div></div>
+    ${canvas('replay', replay.height, ' role="img" aria-label="Replay of your flip over the perfect outline."')}
+    <div class="scrub"><button class="play" data-action="togglePause" aria-label="${replay.pausedAt === null ? Copy.pauseA11y : Copy.playA11y}" id="pause">${pixelIcon(replay.pausedAt === null ? PIXELS.pause : PIXELS.play, C.ground, 14, 14)}</button>
+      <div class="progress"><i id="progress"></i></div><b>${seconds(hang)} s</b></div>
+    <div class="ends big">${ends}</div>
     <p class="meta">${Copy.replayCaption}</p>
-    <div class="spacer"></div>
-    ${primary(Copy.done, 'closeReplay')}
-  </div>`;
+  </section>`;
 }
 A.togglePause = () => {
   const now = performance.now() / 1000;
@@ -649,29 +648,6 @@ const DRAW = {
   holdHappy: still(({ ctx, w, h }) => drawPhone(ctx, { cx: w / 2, cy: h / 2, s: 1.3, orientation: POSE.flat, camera: POSE.lookDown, face: 'happy' })),
   phoneHappy: still(({ ctx, w, h }) => drawPhone(ctx, { cx: w / 2, cy: h / 2, s: 0.6, face: 'happy' })),
   phoneAlmost: still(({ ctx, w, h }) => drawPhone(ctx, { cx: w / 2, cy: h / 2, s: 0.6, face: 'almost' })),
-  missed: still(({ ctx, w, h }) => {
-    drawCushion(ctx, w / 2, h - 34);
-    drawPhone(ctx, { cx: w / 2, cy: h - 52, s: 0.9, orientation: POSE.flat, camera: POSE.lookDown, face: 'oops' });
-  }),
-  tooHigh: still(({ ctx, w, h }) => {
-    const secs = S.lastResult.outcome.seconds;
-    const cap = data.limits.hangTimeCapSeconds;
-    const lineY = h * 0.55;
-    ctx.save();
-    ctx.strokeStyle = C.coral;
-    ctx.lineWidth = 3;
-    ctx.setLineDash([10, 8]);
-    ctx.beginPath();
-    ctx.moveTo(0, lineY);
-    ctx.lineTo(w, lineY);
-    ctx.stroke();
-    ctx.restore();
-    label(ctx, Copy.tooHighLine, 0, lineY + 6, { color: C.coralLight, baseline: 'top' });
-    const over = Math.min(1.6, (secs / cap) ** 2);
-    const y = lineY - (over - 1) * 160 - 30;
-    drawPhone(ctx, { cx: w * 0.62, cy: y, s: 0.6, orientation: POSE.flat, camera: POSE.lookDown, face: 'wow' });
-    label(ctx, Copy.tooHighYours(secs), w * 0.62 - 70, y, { color: C.text, align: 'right', baseline: 'middle' });
-  }),
   demo(cv) {
     const c = setup(cv);
     const trick = currentTrick();
@@ -699,6 +675,7 @@ const DRAW = {
     const sign = r.trick.rotation && m.turnedDegrees[R.AXIS[r.trick.rotation.axis]] < 0 ? -1 : 1;
     const drift = Math.min(0.4, m.driftMeters) * 200;
     const progress = document.getElementById('progress');
+    const caughtFace = { cleanCatch: 'happy', underStarBar: 'happy', notQuite: 'almost', missedCatch: 'oops', tooHigh: 'wow' }[r.outcome.kind];
     drawers.push((now) => {
       const elapsed = replay.pausedAt ?? now - replay.origin;
       const s = Math.min(1, (elapsed % loop) / play);
@@ -707,7 +684,7 @@ const DRAW = {
       const y = g.phoneY(hang, data.limits.hangTimeCapSeconds, s);
       drawPhone(c.ctx, { cx: c.w / 2, cy: y, s: 0.8, orientation: recipePose(r.trick, s, sign), camera: POSE.lookDown, face: 'blank', ghost: true });
       const measured = qmul(POSE.flat, frameOrientation(m.frames, s * m.hangTime));
-      const face = s >= 1 ? 'happy' : s <= 0 ? 'calm' : 'wow';
+      const face = s >= 1 ? caughtFace : s <= 0 ? 'calm' : 'wow';
       drawPhone(c.ctx, { cx: c.w / 2 + drift * s, cy: y, s: 0.8, orientation: measured, camera: POSE.lookDown, face });
       if (progress) progress.style.width = `${s * 100}%`;
     });

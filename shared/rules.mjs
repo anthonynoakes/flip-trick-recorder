@@ -26,7 +26,12 @@ export function measurementFrom(r) {
   };
 }
 
-export const marginsFor = (trick, data) => ({ ...data.scoring.defaultMargins, ...(trick.margins ?? {}) });
+/** The trick's margins; scale < 1 tightens all four, as a journey's exit test does. */
+export function marginsFor(trick, data, scale = 1) {
+  const m = { ...data.scoring.defaultMargins, ...(trick.margins ?? {}) };
+  for (const k of Object.keys(m)) m[k] *= scale;
+  return m;
+}
 
 export function starsForError(e, bands) {
   if (bands.length !== 3) return e <= 1 ? 1 : 0;
@@ -43,9 +48,12 @@ export function offAxisAmount(trick, m) {
   return Math.max(...[0, 1, 2].filter((i) => i !== a).map((i) => Math.abs(m.turnedDegrees[i])));
 }
 
-/** Measurement to result, in the order of checks in motion-and-scoring.md. The first that applies wins. */
-export function score(m, trick, data) {
-  const margins = marginsFor(trick, data);
+/**
+ * Measurement to result, in the order of checks in motion-and-scoring.md. The
+ * first that applies wins. marginScale tightens the margins (exit tests).
+ */
+export function score(m, trick, data, { marginScale = 1 } = {}) {
+  const margins = marginsFor(trick, data, marginScale);
   const bands = data.scoring.starBands;
   const band = bands.length === 3 ? bands[2] : 0.25;
   const result = (outcome, rows = [], limiting = null) => ({

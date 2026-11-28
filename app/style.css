@@ -117,3 +117,6 @@ p.center { display: block; }
 .scrim { position: fixed; inset: 0; background: rgba(14, 8, 40, 0.6); }
 .sheet { position: fixed; left: 0; right: 0; bottom: 0; max-width: 430px; margin: 0 auto; background: var(--card);
   padding: 28px 28px calc(env(safe-area-inset-bottom) + 12px); display: flex; flex-direction: column; gap: 16px; }
+.replay { display: flex; flex-direction: column; gap: 10px; border-top: 2px solid var(--divider); padding-top: 12px; }
+.replay canvas { background: rgba(37, 27, 96, 0.55); }
+.row-between { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }

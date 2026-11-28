@@ -116,10 +116,11 @@ export const Copy = {
   legendPerfect: 'Perfect',
   youDegrees: (d) => `You: ${d}°`,
   perfectDegrees: (d) => `Perfect: ${d}°`,
+  youSeconds: (s) => `You: ${seconds(s)} s`, // DRAFT
+  perfectSeconds: (s) => `Perfect: ${seconds(s)} s`, // DRAFT
   pauseA11y: 'Pause replay',
   playA11y: 'Play replay', // DRAFT
   replayCaption: 'Rotation is measured. The path through the air is reconstructed.',
-  done: 'Done',
 
   // flip again
   flipAgainTitle: 'flip again?',

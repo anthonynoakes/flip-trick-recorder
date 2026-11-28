@@ -43,6 +43,7 @@ function freeRotation(w, dt) {
 export function synth({
   hang = 0.25, axis = null, deg = 0, wobble = 2, side = 0.03, pulse = 0.12, lift = 1,
   rest = 1.3, push = 0.12, settle = 0.8, rate = 100, off = 0.02, ng = 0.004, nr = 0.008, torqueFree = false, gyroRange = 2000,
+  spinStart = 0, catchSpin = 0.25,
 } = {}) {
   const rng = new Rng(7);
   const dt = 1 / rate;
@@ -76,7 +77,9 @@ export function synth({
   const steps = Math.max(1, Math.trunc(push * rate));
   const aup = vup / push / G;
   const aside = side / push / G;
-  for (let i = 0; i < steps; i++) emit([aside, 0, aup], mul(fo, (i + 1) / steps));
+  // spinStart > 0 holds the spin back until late in the push, a wrist flick at the end.
+  const spinFrom = Math.floor(spinStart * steps);
+  for (let i = 0; i < steps; i++) emit([aside, 0, aup], mul(fo, i < spinFrom ? 0 : (i + 1 - spinFrom) / (steps - spinFrom)));
   let om = fo;
   for (let i = 0; i < Math.round(hang * rate); i++) {
     emit([0, 0, -1], om);
@@ -87,7 +90,7 @@ export function synth({
   const peak = (Math.PI * fall) / (2 * pulse) / G;
   for (let i = 0; i < ps; i++) {
     const ph = (i + 0.5) / ps;
-    emit([0, 0, peak * Math.sin(Math.PI * ph)], mul(om, Math.max(0, 1 - ph * 4)));
+    emit([0, 0, peak * Math.sin(Math.PI * ph)], mul(om, Math.max(0, 1 - ph / catchSpin)));
   }
   for (let i = 0; i < Math.trunc(settle * rate); i++) emit([0, 0, 0], [0, 0, 0]);
   return out;
@@ -97,6 +100,19 @@ export const VARIANTS = ['clean', 'rough', 'short', 'wobble', 'drift', 'tooHigh'
 export const VARIANT_LABELS = {
   clean: 'Clean', rough: 'Rough', short: 'Short', wobble: 'Wobble', drift: 'Drift', tooHigh: 'Too high', hardCatch: 'Hard catch', drop: 'Drop',
 };
+
+/**
+ * Settings for the test build's simulate buttons: the spin starts at the very
+ * end of the push, a wrist flick. With mirror.py's defaults the phone also turns
+ * through the push, which the detector doesn't count, so a clean Full Flip
+ * lands on its edge; and a long spin-up reads as drift at Double Spin speeds.
+ */
+export const PANEL = { spinStart: 0.9, catchSpin: 0.25 };
+
+/** Variants that change something for this trick. */
+export function variantsFor(trick) {
+  return VARIANTS.filter((v) => v !== 'short' || trick.rotation || trick.hangTime);
+}
 
 /** The flip settings for a trick and a variant, as mirror.variant() makes them. */
 export function variant(v, trick) {
