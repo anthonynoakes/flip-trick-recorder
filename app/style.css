@@ -120,3 +120,27 @@ p.center { display: block; }
 .replay { display: flex; flex-direction: column; gap: 10px; border-top: 2px solid var(--divider); padding-top: 12px; }
 .replay canvas { background: rgba(37, 27, 96, 0.55); }
 .row-between { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+/* home and journeys */
+.card.tap { width: 100%; text-align: left; border: 2px solid transparent; }
+.card.tap:active { border-color: var(--text-2); }
+.card.dimmed { opacity: 0.55; }
+.blocks { display: inline-flex; gap: 6px; }
+.blocks i { width: 22px; height: 14px; background: var(--dim); box-sizing: border-box; }
+.blocks i.done { background: var(--yellow); }
+.blocks i.now { background: none; border: 2px solid var(--cyan); }
+.locked { display: inline-flex; align-items: center; gap: 8px; }
+.meta.strong { color: var(--text); font-weight: 700; }
+.meta.right { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.stagelist { display: flex; flex-direction: column; }
+.stagerow { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px; border-top: 2px solid var(--divider); }
+.stagerow:last-child { border-bottom: 2px solid var(--divider); }
+.stagerow.now { border: 2px solid var(--cyan); }
+.stagerow.locked { opacity: 0.5; }
+.levelrow { display: flex; align-items: flex-start; gap: 8px; }
+.levelrow .pick { flex: 1; text-align: left; display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; padding: 12px 10px; border: 2px solid transparent; }
+.levelrow .pick .trick { margin: 0; }
+.levelrow .pick .meta { grid-column: 1 / -1; }
+.levelrow.selected .pick { border-color: var(--cyan); }
+.levelrow.dimmed { opacity: 0.55; }
+.levelrow .link { margin-top: 8px; }

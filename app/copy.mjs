@@ -192,9 +192,110 @@ export const Copy = {
     }
   },
 
+  // home
+  homeTitle: 'flip trick',
+  journeysLabel: 'Journeys',
+  journeyProgress: (stage, stages) => `Stage ${stage} of ${stages}`,
+  journeyProgressA11y: (cleared, stages) => `${cleared} of ${stages} stages cleared`,
+  journeyAllCleared: 'Cleared', // DRAFT
+  dailyLabel: (n) => `Daily Three #${n}`,
+  dailyName: "today's set",
+  homeStreaks: (s) => `Streaks: easy ${s.easy} · med ${s.medium} · hard ${s.hard}`,
+  back: 'Back',
+  backHome: 'Home',
+
+  // journeys
+  journeysTitle: 'journeys',
+  journeysIntro: 'Three journeys, cleared in order.',
+  journeyLabel: (n) => `Journey ${n}`,
+  journeyLocked: (prev) => `Opens after the ${prev} exit test`,
+  clearedA11y: 'Cleared',
+  lockedA11y: 'Locked',
+
+  // journey map
+  stageLabel: (n) => `Stage ${n}`,
+  exitTest: 'Exit test',
+  stageStars: (earned, possible) => `${earned}/${possible} stars`,
+  ruleSingle: (lives) => `1 level · ${lives} ${plural(lives, 'life', 'lives')}`,
+  ruleAnyOrder: (levels, lives) => `${levels} levels, any order · ${lives} ${plural(lives, 'life', 'lives')}`,
+  tricksFixedOrder: 'The same three, in a fixed order',
+  ruleStageTotal: (lives, needed, possible) => `${lives} ${plural(lives, 'life', 'lives')} · ${needed} of ${possible} stars to pass`,
+  tricksExitTest: 'The same three, tighter margins',
+  ruleExitTest: (lives, needed, possible, next) => (next
+    ? `${lives} ${plural(lives, 'life', 'lives')} · ${needed} of ${possible} stars · opens ${next}`
+    : `${lives} ${plural(lives, 'life', 'lives')} · ${needed} of ${possible} stars to pass`), // DRAFT without a next journey
+  playStage: (n) => `Play stage ${n}`,
+  playExitTest: 'Play the exit test', // DRAFT
+  backToJourneysA11y: 'Back to journeys',
+  testClearStage: 'Test: clear this stage', // WEB
+
+  // stage
+  stageTitle: (n) => `stage ${n}`,
+  exitTitle: 'exit test', // DRAFT
+  introSingle: 'Pass it to clear the stage. A missed flip costs a life.', // DRAFT
+  introAnyTwo: 'Pass both, in any order. A missed flip costs a life.', // DRAFT
+  introAnyOrder: 'Pass all three, in any order. A missed flip costs a life.',
+  introFixed: 'Pass all three, in this order. A missed flip costs a life.', // DRAFT
+  introExit: 'Pass all three, in this order, with tighter margins. A missed flip costs a life.', // DRAFT
+  stageTotalLine: (total, possible, needed) => `Stage total: ${total} of ${possible} · ${needed} to pass`, // DRAFT
+  totalShort: (short) => `Every level passed, ${short} ${plural(short, 'star', 'stars')} short of the total. Re-flip a level to raise it.`, // DRAFT
+  statusPassed: 'Passed · stars banked',
+  statusNeeds: (bar) => `Needs ${bar} ${plural(bar, 'star', 'stars')} to pass`,
+  statusWaits: 'Plays in order', // DRAFT
+  reflip: 'Re-flip',
+  playTrick: (name) => `Play ${name}`,
+  backToA11y: (journey) => `Back to ${journey}`,
+  headerStage: (journey, n) => `${journey} · Stage ${n}`,
+  headerExit: (journey) => `${journey} · Exit test`, // DRAFT
+  continueOn: 'Continue', // DRAFT
+  backToStage: 'Back to the stage', // DRAFT
+  journeyLastLifeNote: "That's your last life: the stage starts again if this flip doesn't clear it.", // DRAFT
+
+  // stage cleared
+  stageClearedEyebrow: (journey, stage) => `${journey} · ${stage}`,
+  stageClearedTitle: 'stage cleared',
+  stageTotalLabel: 'Stage total',
+  starsOf: (earned, possible) => `${earned} of ${possible} stars`,
+  nextLabel: (n) => `Next: stage ${n}`,
+  nextExitLabel: 'Next: exit test', // DRAFT
+  nextBody(stage, trickNames) {
+    const lives = `${stage.lives} ${plural(stage.lives, 'life', 'lives')}`;
+    if (stage.id === 'exit') return `The same three, tighter margins, on ${lives}. ${stage.stageTotal} of ${stage.levels * 3} stars to pass.`; // DRAFT
+    if (stage.order === 'fixed') return `The same three, in a fixed order, on ${lives}. ${stage.stageTotal} of ${stage.levels * 3} stars to pass.`;
+    return `${trickNames.join(', ')}, in any order, on ${lives}.`; // DRAFT
+  },
+  nextStage: 'Next stage',
+  journeyMapLink: 'Journey map',
+
+  // out of lives
+  outTitle: 'out of lives',
+  outBody: (lives) => `This stage starts again from scratch, with ${['no', 'one', 'two', 'three', 'four', 'five'][lives] ?? lives} fresh ${plural(lives, 'life', 'lives')}. No rush. Go again when you're ready.`,
+  outNote(stageIndex, isExit) {
+    const name = isExit ? 'Exit test' : `Stage ${stageIndex + 1}`;
+    if (stageIndex === 0) return `${name} stars reset.`; // DRAFT
+    if (stageIndex === 1) return `${name} stars reset. Stage 1 keeps its stars.`; // DRAFT
+    if (stageIndex === 2) return `${name} stars reset. Stages 1 and 2 keep theirs.`;
+    return `${name} stars reset. Stages 1 to ${stageIndex} keep theirs.`; // DRAFT
+  },
+  restartStage: (n) => `Restart stage ${n}`,
+  restartExit: 'Restart the exit test', // DRAFT
+  sleepyA11y: 'The phone resting on a cushion with its eyes closed.',
+
+  // journey cleared
+  journeyClearedEyebrow: (journey) => `${journey} · Exit test passed`,
+  journeyClearedTitle: 'journey cleared',
+  exitTotalLabel: 'Exit test total',
+  neededLabel: 'Needed to pass',
+  neededValue: (needed, possible) => `${needed} of ${possible}`,
+  nextJourneyName: (journey) => `${journey} is open`,
+  startJourney: (journey) => `Start ${journey}`,
+  allClearedTitle: 'All three journeys cleared.', // DRAFT
+  allClearedBody: 'Every journey is done. Daily Three has a new set each day.', // DRAFT
+
   // web test build. WEB
   testEyebrow: 'Web test build',
   simulateEyebrow: 'Test: simulate a flip',
   recorderLink: 'Flip recorder',
   resetToday: 'Reset today',
+  resetJourneys: 'Reset journeys',
 };

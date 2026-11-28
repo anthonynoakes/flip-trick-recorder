@@ -1,6 +1,6 @@
 {
-  "version": "0.2",
-  "note": "Runtime data for the Daily Three example. Rules follow the app spec v0.1 and handoff/game-data.json. Every sensing and scoring number is a placeholder until recorded test flips set it.",
+  "version": "0.3",
+  "note": "Runtime data for Daily Three and the journeys. Rules follow the app spec v0.1 and handoff/game-data.json. Every sensing and scoring number is a placeholder until recorded test flips set it, and so are the new tricks' star bars, demo times and wording (drafts in the spec's pattern).",
   "limits": {
     "hangTimeCapSeconds": 0.5,
     "minHangTimeSeconds": 0.1,
@@ -104,6 +104,23 @@
       "recipeLine": "No turn · 0.40–0.50 s · caught screen up"
     },
     {
+      "id": "still-hop",
+      "name": "Still Hop",
+      "family": "hangTime",
+      "rotation": null,
+      "hangTime": null,
+      "caught": "screenUp",
+      "catchZone": true,
+      "starBar": 1,
+      "margins": {
+        "stillnessDegrees": 15
+      },
+      "demoHangTimeSeconds": 0.3,
+      "prompt": "Still Hop: a low hop with no turn and no wobble, caught screen up, right where it left your hand.",
+      "airCaption": "a low hop, dead still",
+      "recipeLine": "Extra still · caught screen up"
+    },
+    {
       "id": "half-spin",
       "name": "Half Spin",
       "family": "spin",
@@ -119,6 +136,91 @@
       "prompt": "Half Spin: a low flat half turn, caught screen up, right where it left your hand.",
       "airCaption": "a flat half turn",
       "recipeLine": "Flat 180° · caught screen up"
+    },
+    {
+      "id": "full-spin",
+      "name": "Full Spin",
+      "family": "spin",
+      "rotation": {
+        "axis": "flat",
+        "degrees": 360
+      },
+      "hangTime": null,
+      "caught": "screenUp",
+      "catchZone": true,
+      "starBar": 1,
+      "demoHangTimeSeconds": 0.4,
+      "prompt": "Full Spin: a low flat full turn, caught screen up, right where it left your hand.",
+      "airCaption": "a flat full turn",
+      "recipeLine": "Flat 360° · caught screen up"
+    },
+    {
+      "id": "double-spin",
+      "name": "Double Spin",
+      "family": "spin",
+      "rotation": {
+        "axis": "flat",
+        "degrees": 720
+      },
+      "hangTime": null,
+      "caught": "screenUp",
+      "catchZone": true,
+      "starBar": 1,
+      "demoHangTimeSeconds": 0.45,
+      "prompt": "Double Spin: two low flat turns, caught screen up, right where it left your hand.",
+      "airCaption": "two flat turns",
+      "recipeLine": "Flat 720° · caught screen up"
+    },
+    {
+      "id": "half-flip",
+      "name": "Half Flip",
+      "family": "flip",
+      "rotation": {
+        "axis": "endOverEnd",
+        "degrees": 180
+      },
+      "hangTime": null,
+      "caught": "faceDown",
+      "catchZone": true,
+      "starBar": 1,
+      "demoHangTimeSeconds": 0.36,
+      "prompt": "Half Flip: a low half turn, caught face down, right where it left your hand.",
+      "airCaption": "a low half turn",
+      "recipeLine": "End over end 180° · caught face down"
+    },
+    {
+      "id": "full-flip",
+      "name": "Full Flip",
+      "family": "flip",
+      "rotation": {
+        "axis": "endOverEnd",
+        "degrees": 360
+      },
+      "hangTime": null,
+      "caught": "screenUp",
+      "catchZone": true,
+      "starBar": 1,
+      "demoHangTimeSeconds": 0.42,
+      "prompt": "Full Flip: a low full turn end over end, caught screen up, right where it left your hand.",
+      "airCaption": "a full turn, end over end",
+      "recipeLine": "End over end 360° · caught screen up"
+    },
+    {
+      "id": "double-flip",
+      "name": "Double Flip",
+      "family": "flip",
+      "rotation": {
+        "axis": "endOverEnd",
+        "degrees": 720
+      },
+      "hangTime": null,
+      "caught": "screenUp",
+      "catchZone": true,
+      "starBar": 1,
+      "demoHangTimeSeconds": 0.48,
+      "prompt": "Double Flip: two low turns end over end, caught screen up, right where it left your hand.",
+      "airCaption": "two turns, end over end",
+      "recipeLine": "End over end 720° · caught screen up"
     }
   ],
   "dailyThree": {
@@ -129,6 +231,80 @@
         "easy": "the-hop",
         "medium": "the-float",
         "hard": "half-spin"
+      }
+    ]
+  },
+  "journeys": {
+    "note": "Three journeys in order, each with four stages and an exit test (app spec v0.1). Lives, stage totals and the exit test's tighter margins are placeholders. Trick picks follow the Hang Time example by position.",
+    "list": [
+      {
+        "id": "hang-time",
+        "name": "Hang Time",
+        "tricks": [
+          "the-hop",
+          "the-float",
+          "still-hop"
+        ]
+      },
+      {
+        "id": "spins",
+        "name": "Spins",
+        "tricks": [
+          "half-spin",
+          "full-spin",
+          "double-spin"
+        ]
+      },
+      {
+        "id": "flips",
+        "name": "Flips",
+        "tricks": [
+          "half-flip",
+          "full-flip",
+          "double-flip"
+        ]
+      }
+    ],
+    "stages": [
+      {
+        "id": "1",
+        "levels": 1,
+        "order": "single",
+        "lives": 3,
+        "stageTotal": null,
+        "marginScale": 1.0
+      },
+      {
+        "id": "2",
+        "levels": 2,
+        "order": "any",
+        "lives": 3,
+        "stageTotal": null,
+        "marginScale": 1.0
+      },
+      {
+        "id": "3",
+        "levels": 3,
+        "order": "any",
+        "lives": 3,
+        "stageTotal": null,
+        "marginScale": 1.0
+      },
+      {
+        "id": "4",
+        "levels": 3,
+        "order": "fixed",
+        "lives": 2,
+        "stageTotal": 6,
+        "marginScale": 1.0
+      },
+      {
+        "id": "exit",
+        "levels": 3,
+        "order": "fixed",
+        "lives": 2,
+        "stageTotal": 7,
+        "marginScale": 0.75
       }
     ]
   }

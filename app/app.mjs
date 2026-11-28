@@ -1,14 +1,16 @@
-// Flip Trick, web test build: the Daily Three on The Hop, The Float and Half
-// Spin, screen for screen with the native app (apple/FlipTrick). The rules
-// come from web/shared (a JavaScript copy of the core, held to the fixtures);
-// the data is game-data.json, a copy of data/game-data.json.
+// Flip Trick, web test build: Home, the three journeys and the Daily Three,
+// screen for screen with the native app (apple/FlipTrick) where it has them and
+// with handoff/screens.md where it doesn't. The rules come from web/shared (a
+// JavaScript copy of the core, held to the fixtures; journeys.mjs for the
+// journeys); the data is game-data.json, a copy of data/game-data.json.
 import { Copy, seconds } from './copy.mjs';
 import {
-  C, POSE, PIXELS, pixelIcon, drawPhone, stageGeometry, drawScenery, STAGE_HEIGHT,
+  C, POSE, PIXELS, pixelIcon, drawPhone, drawCushion, stageGeometry, drawScenery, STAGE_HEIGHT,
   demoPose, recipePose, frameOrientation,
 } from './phone.mjs';
 import { MotionService } from './motion.mjs';
 import * as R from '../shared/rules.mjs';
+import * as J from '../shared/journeys.mjs';
 import { qmul } from '../shared/flight.mjs';
 import { synth, variant, variantsFor, VARIANT_LABELS, PANEL } from '../shared/synthetic.mjs';
 
@@ -44,14 +46,21 @@ const S = {
   attempt: null,
   streaks: store.get('streaks', R.newStreaks()),
   summary: null,
-  screen: 'daily', // daily, level, dailyResult, settings, safePlay
+  // home, daily, dailyResult, journeys, journeyMap, stage, stageCleared, outOfLives, journeyCleared, level, settings, safePlay
+  screen: 'home',
+  mode: 'daily', // which game the level loop is playing: daily or journey
   phase: 'demo', // demo, holdStill, result (with its replay)
+  progress: store.get('journeys', J.newProgress()),
+  stage: store.get('stage', null), // the stage in play, kept when the player leaves it
+  journeyId: null, // the journey on screen
+  selected: 0, // the level picked on the Stage screen
+  settingsReturn: 'home',
   lastResult: null,
   steadiness: 0,
   armed: false,
   motionStatus: null,
   showFlipAgain: false,
-  safePlayReturn: 'daily',
+  safePlayReturn: 'home',
   hapticsOn: store.get('haptics', true),
   shareNote: '',
 };
@@ -72,16 +81,48 @@ const save = () => {
   store.set('attempt', S.attempt);
   store.set('streaks', S.streaks);
 };
-const currentTrick = () => (S.attempt ? S.set[S.attempt.currentIndex] : null);
-const lives = () => S.attempt?.lives ?? data.dailyThree.lives;
-const totalLives = () => S.attempt?.totalLives ?? data.dailyThree.lives;
+const saveJourneys = () => {
+  store.set('journeys', S.progress);
+  store.set('stage', S.stage);
+};
+const isJourney = () => S.mode === 'journey';
+/** The attempt the level loop is playing: today's Daily Three or the stage. */
+const att = () => (isJourney() ? S.stage : S.attempt);
+function setAtt(a) {
+  if (isJourney()) {
+    S.stage = { ...a, failed: S.stage?.failed ?? false };
+    saveJourneys();
+  } else {
+    S.attempt = a;
+    save();
+  }
+}
+const stageDef = () => J.stagesOf(data)[S.stage.stageIndex];
+const stageJourney = () => J.journeyById(data, S.stage.journeyId);
+const stageTricksNow = () => J.stageTricks(data, stageJourney(), S.stage.stageIndex);
+const currentTrick = () => {
+  const a = att();
+  if (!a) return null;
+  return isJourney() ? stageTricksNow()[a.currentIndex] : S.set[a.currentIndex];
+};
+const lives = () => att()?.lives ?? data.dailyThree.lives;
+const totalLives = () => att()?.totalLives ?? data.dailyThree.lives;
 const dayIsOver = () => !!S.attempt && (S.attempt.finished || R.outOfLives(S.attempt));
+/** Journey mode: the stage is cleared or has run out of lives, so the loop is over. */
+const stageOver = () => isJourney() && !!S.stage && (S.stage.finished || S.stage.failed);
+/** The loop can't go on: the day is over, or the stage is. */
+const loopOver = () => (isJourney() ? stageOver() : dayIsOver());
 const displayedStreaks = () => R.currentStreaks(S.streaks, S.today);
 
 // ---- actions (AppModel) ----
 const A = {
   settings() {
+    S.settingsReturn = S.screen;
     S.screen = 'settings';
+    render();
+  },
+  openDaily() {
+    S.screen = 'daily';
     render();
   },
   safePlay() {
@@ -95,7 +136,7 @@ const A = {
     render();
   },
   back() {
-    S.screen = 'daily';
+    S.screen = S.settingsReturn ?? 'home';
     render();
   },
   toggleHaptics() {
@@ -120,6 +161,7 @@ const A = {
       S.attempt = next;
       save();
     }
+    S.mode = 'daily';
     S.lastResult = null;
     S.phase = 'demo';
     S.screen = 'level';
@@ -143,11 +185,11 @@ const A = {
   },
   home() {
     stopMotion();
-    S.screen = 'daily';
+    S.screen = 'home';
     render();
   },
   ready() {
-    if (R.current(S.attempt).hasCleanResult) {
+    if (R.current(att()).hasCleanResult) {
       S.showFlipAgain = true;
       return render();
     }
@@ -162,12 +204,15 @@ const A = {
   leaveLevel() {
     stopMotion();
     S.showFlipAgain = false;
+    if (isJourney()) return A.toStage();
     S.screen = 'daily';
     render();
   },
   goAgain() {
     const wasTooHigh = S.lastResult?.outcome.kind === 'tooHigh';
-    if (R.outOfLives(S.attempt) && !wasTooHigh) return A.finishDay();
+    if (isJourney()) {
+      if (stageOver()) return A.continueJourney();
+    } else if (R.outOfLives(S.attempt) && !wasTooHigh) return A.finishDay();
     S.lastResult = null;
     S.phase = 'holdStill';
     startMotion();
@@ -181,15 +226,23 @@ const A = {
     render();
   },
   confirmReflip() {
-    if (!R.canReflip(S.attempt)) return;
-    S.attempt = R.reflip(S.attempt);
-    save();
+    if (!R.canReflip(att())) return;
+    setAtt(R.reflip(att()));
     S.showFlipAgain = false;
     S.lastResult = null;
     S.phase = 'holdStill';
     startMotion();
   },
   nextLevel() {
+    if (isJourney()) {
+      if (stageOver()) return A.continueJourney();
+      const i = J.nextLevel(S.stage);
+      if (i === null) return A.toStage(); // every level passed, the total short
+      setAtt(J.pick(S.stage, i));
+      S.lastResult = null;
+      S.phase = 'demo';
+      return render();
+    }
     const next = R.advance(S.attempt);
     if (!next) return A.finishDay();
     S.attempt = next;
@@ -228,6 +281,113 @@ const A = {
     }
     render();
   },
+  // ---- journeys ----
+  openJourneys() {
+    S.screen = 'journeys';
+    render();
+  },
+  openJourney(ds) {
+    if (!J.isJourneyOpen(S.progress, data, ds.id)) return;
+    S.journeyId = ds.id;
+    S.screen = 'journeyMap';
+    render();
+  },
+  toMap() {
+    stopMotion();
+    S.journeyId = S.stage?.journeyId ?? S.journeyId;
+    S.screen = 'journeyMap';
+    render();
+  },
+  /** Opens the journey's next stage, keeping a part-played go at it. */
+  playStage() {
+    const id = S.journeyId;
+    const index = J.clearedCount(S.progress, id);
+    if (index >= J.stagesOf(data).length) return;
+    const keep = S.stage && S.stage.journeyId === id && S.stage.stageIndex === index && !S.stage.finished;
+    if (!keep) {
+      S.stage = { ...J.newStageAttempt(data, id, index), failed: false };
+      saveJourneys();
+    }
+    S.mode = 'journey';
+    A.toStage();
+  },
+  toStage() {
+    stopMotion();
+    S.mode = 'journey';
+    if (S.stage?.finished || S.stage?.failed) return A.continueJourney();
+    S.selected = J.nextLevel(S.stage) ?? S.stage.currentIndex;
+    S.screen = 'stage';
+    render();
+  },
+  selectLevel(ds) {
+    const i = Number(ds.index);
+    if (!J.canPick(S.stage, stageDef(), i)) return;
+    S.selected = i;
+    render();
+  },
+  playLevel() {
+    S.mode = 'journey';
+    S.stage = { ...J.pick(S.stage, S.selected), failed: false };
+    saveJourneys();
+    S.lastResult = null;
+    S.phase = 'demo';
+    S.screen = 'level';
+    S.showFlipAgain = R.current(S.stage).hasCleanResult; // a passed level: going again is a re-flip
+    render();
+  },
+  reflipLevel(ds) {
+    S.selected = Number(ds.index);
+    A.playLevel();
+  },
+  /** After a stage is cleared or has run out of lives. */
+  continueJourney() {
+    stopMotion();
+    S.showFlipAgain = false;
+    if (S.stage?.finished) S.screen = J.isExit(stageDef()) ? 'journeyCleared' : 'stageCleared';
+    else if (S.stage?.failed) S.screen = 'outOfLives';
+    else S.screen = 'stage';
+    render();
+  },
+  restartStage() {
+    S.stage = { ...J.newStageAttempt(data, S.stage.journeyId, S.stage.stageIndex), failed: false };
+    saveJourneys();
+    A.toStage();
+  },
+  nextStage() {
+    S.journeyId = S.stage.journeyId;
+    S.stage = null;
+    saveJourneys();
+    A.playStage();
+  },
+  startNextJourney() {
+    const list = J.journeysOf(data);
+    const i = list.findIndex((j) => j.id === S.stage.journeyId);
+    S.stage = null;
+    saveJourneys();
+    if (i + 1 < list.length) {
+      S.journeyId = list[i + 1].id;
+      S.screen = 'journeyMap';
+    } else S.screen = 'home';
+    render();
+  },
+  testClearStage() {
+    const id = S.journeyId;
+    const index = J.clearedCount(S.progress, id);
+    const stage = J.stagesOf(data)[index];
+    if (!stage) return;
+    S.progress = J.recordClear(S.progress, id, index, Array(stage.levels).fill(3));
+    if (S.stage?.journeyId === id) S.stage = null;
+    saveJourneys();
+    render();
+  },
+  resetJourneys() {
+    stopMotion();
+    S.progress = J.newProgress();
+    S.stage = null;
+    saveJourneys();
+    S.screen = 'home';
+    render();
+  },
   resetToday() {
     stopMotion();
     const before = store.get('streaksBeforeToday', null);
@@ -236,7 +396,7 @@ const A = {
     S.summary = null;
     S.lastResult = null;
     save();
-    S.screen = 'daily';
+    S.screen = 'home';
     render();
   },
 };
@@ -274,9 +434,10 @@ function handleMotion(ev) {
       break;
     case 'finished': {
       const trick = currentTrick();
-      const result = R.score(R.measurementFrom(ev.result), trick, data);
-      S.attempt = R.apply(result, S.attempt);
-      save();
+      const marginScale = isJourney() ? stageDef().marginScale ?? 1 : 1;
+      const result = R.score(R.measurementFrom(ev.result), trick, data, { marginScale });
+      setAtt(R.apply(result, att()));
+      if (isJourney()) afterStageFlip(result);
       S.lastResult = result;
       S.phase = 'result';
       buzz(result);
@@ -286,6 +447,17 @@ function handleMotion(ev) {
     default:
       break;
   }
+}
+/** Journey mode: a cleared stage is banked at once; out of lives marks the stage for a restart. */
+function afterStageFlip(result) {
+  const st = J.stageState(S.stage, stageDef());
+  if (st.cleared) {
+    S.progress = J.recordClear(S.progress, S.stage.journeyId, S.stage.stageIndex, S.stage.levels.map((l) => l.stars));
+    S.stage = { ...S.stage, finished: true };
+  } else if (st.outOfLives && result.outcome.kind !== 'tooHigh') {
+    S.stage = { ...S.stage, failed: true };
+  }
+  saveJourneys();
 }
 function buzz(result) {
   if (!S.hapticsOn || !navigator.vibrate) return;
@@ -339,7 +511,7 @@ function screenDaily() {
       <div class="streak">${eyebrow(Copy.streak)}<p class="trick yellow">${st[d]}</p></div></div>`;
   }).join('');
   return `<div class="screen">
-    <div class="topbar end"><button class="icon" data-action="settings" aria-label="${Copy.settingsA11y}">${pixelIcon(PIXELS.sliders, C.text, 24, 27)}</button></div>
+    <div class="topbar"><button class="icon" data-action="home" aria-label="${Copy.backHome}">${pixelIcon(PIXELS.back, C.text, 15, 21)}</button></div>
     ${title(Copy.dailyTitle)}
     <p class="body">${Copy.dailyBody}</p>
     <div class="lives">${hearts(lives(), totalLives(), true)}<span class="meta">${Copy.livesNote}</span></div>
@@ -378,15 +550,214 @@ function screenSettings() {
       ${haptics}
     </div>
     <div class="spacer"></div>
-    <div class="test">${eyebrow(Copy.testEyebrow, C.coralLight)}${links([[Copy.recorderLink, null, '../recorder/'], [Copy.resetToday, 'resetToday']])}</div>
+    <div class="test">${eyebrow(Copy.testEyebrow, C.coralLight)}${links([[Copy.recorderLink, null, '../recorder/'], [Copy.resetToday, 'resetToday'], [Copy.resetJourneys, 'resetJourneys']])}</div>
     <p class="meta center">${Copy.settingsFooter(VERSION)}</p>
+  </div>`;
+}
+
+// ---- home and journeys ----
+const backButton = (action, label) => `<div class="topbar"><button class="icon" data-action="${action}" aria-label="${esc(label)}">${pixelIcon(PIXELS.back, C.text, 15, 21)}</button></div>`;
+const STAGES = () => J.stagesOf(data);
+const stageName = (i) => (J.isExit(STAGES()[i]) ? Copy.exitTest : Copy.stageLabel(i + 1));
+
+/** Five blocks: yellow cleared, cyan outline current, dim ahead. */
+function stageBlocks(journeyId) {
+  const cleared = J.clearedCount(S.progress, journeyId);
+  return `<span class="blocks" aria-hidden="true">${STAGES().map((_, i) => `<i class="${i < cleared ? 'done' : i === cleared ? 'now' : ''}"></i>`).join('')}</span>`;
+}
+
+function screenHome() {
+  const j = J.currentJourney(S.progress, data);
+  const cleared = J.clearedCount(S.progress, j.id);
+  const n = STAGES().length;
+  const done = J.isJourneyCleared(S.progress, data, j.id);
+  const st = displayedStreaks();
+  return `<div class="screen">
+    <div class="topbar end"><button class="icon" data-action="settings" aria-label="${Copy.settingsA11y}">${pixelIcon(PIXELS.sliders, C.text, 24, 27)}</button></div>
+    ${title(Copy.homeTitle)}
+    <button class="card tap" data-action="openJourneys">
+      ${eyebrow(Copy.journeysLabel)}
+      <p class="cardtitle">${esc(j.name.toLowerCase())}</p>
+      <div class="split">${stageBlocks(j.id)}<span class="meta" aria-label="${Copy.journeyProgressA11y(cleared, n)}">${done ? Copy.journeyAllCleared : Copy.journeyProgress(cleared + 1, n)}</span></div>
+    </button>
+    <button class="card tap" data-action="openDaily">
+      ${eyebrow(Copy.dailyLabel(S.today))}
+      <p class="cardtitle">${Copy.dailyName}</p>
+      <p class="body">${Copy.dailyBody}</p>
+      <p class="meta">${Copy.homeStreaks(st)}</p>
+    </button>
+    <div class="spacer"></div>
+    <div class="test">${eyebrow(Copy.testEyebrow, C.coralLight)}${links([[Copy.recorderLink, null, '../recorder/'], [Copy.resetJourneys, 'resetJourneys']])}</div>
+  </div>`;
+}
+
+function screenJourneys() {
+  const list = J.journeysOf(data);
+  const cards = list.map((j, i) => {
+    const open = J.isJourneyOpen(S.progress, data, j.id);
+    const done = J.isJourneyCleared(S.progress, data, j.id);
+    const names = j.tricks.map((id) => data.tricks.find((t) => t.id === id).name).join(', ');
+    const cleared = J.clearedCount(S.progress, j.id);
+    const status = !open
+      ? `<p class="meta locked">${pixelIcon(PIXELS.lock, C.text2, 14, 14)}<span>${Copy.journeyLocked(list[i - 1].name)}</span></p>`
+      : done ? `<p class="meta locked">${pixelIcon(PIXELS.check, C.cyan, 16, 14)}<span>${Copy.journeyAllCleared}</span></p>`
+        : `<div class="split">${stageBlocks(j.id)}<span class="meta">${Copy.journeyProgress(cleared + 1, STAGES().length)}</span></div>`;
+    const inner = `${eyebrow(Copy.journeyLabel(i + 1))}<p class="cardtitle">${esc(j.name.toLowerCase())}</p><p class="meta">${esc(names)}</p>${status}`;
+    return open
+      ? `<button class="card tap" data-action="openJourney" data-id="${j.id}">${inner}</button>`
+      : `<div class="card dimmed" aria-label="${esc(j.name)}: ${Copy.lockedA11y}">${inner}</div>`;
+  }).join('');
+  return `<div class="screen">
+    ${backButton('home', Copy.backHome)}
+    ${title(Copy.journeysTitle)}
+    <p class="body">${Copy.journeysIntro}</p>
+    ${cards}
+  </div>`;
+}
+
+function stageRows(journey) {
+  const list = J.journeysOf(data);
+  const next = list[list.findIndex((j) => j.id === journey.id) + 1];
+  const cleared = J.clearedCount(S.progress, journey.id);
+  return STAGES().map((st, i) => {
+    const names = J.stageTricks(data, journey, i).map((t) => t.name);
+    const possible = st.levels * 3;
+    const tricks = J.isExit(st) ? Copy.tricksExitTest : st.order === 'fixed' ? Copy.tricksFixedOrder : names.join(', ');
+    const rule = J.isExit(st) ? Copy.ruleExitTest(st.lives, st.stageTotal, possible, next?.name)
+      : st.stageTotal ? Copy.ruleStageTotal(st.lives, st.stageTotal, possible)
+        : st.levels === 1 ? Copy.ruleSingle(st.lives) : Copy.ruleAnyOrder(st.levels, st.lives);
+    const state = i < cleared ? 'done' : i === cleared ? 'now' : 'locked';
+    const banked = J.stageStars(S.progress, journey.id, i);
+    const right = state === 'done'
+      ? `<span class="meta right">${pixelIcon(PIXELS.check, C.cyan, 21, 18)}${Copy.stageStars(banked.reduce((a, b) => a + b, 0), possible)}</span>`
+      : state === 'locked' ? `<span aria-label="${Copy.lockedA11y}">${pixelIcon(PIXELS.lock, C.dim, 14, 14)}</span>` : '';
+    return `<div class="stagerow ${state}"><div>${eyebrow(stageName(i))}<p class="meta strong">${esc(tricks)}</p><p class="meta">${esc(rule)}</p></div>${right}</div>`;
+  }).join('');
+}
+
+function screenJourneyMap() {
+  const list = J.journeysOf(data);
+  const j = J.journeyById(data, S.journeyId);
+  const n = list.findIndex((x) => x.id === j.id) + 1;
+  const index = J.clearedCount(S.progress, j.id);
+  const done = index >= STAGES().length;
+  const button = done ? '' : primary(J.isExit(STAGES()[index]) ? Copy.playExitTest : Copy.playStage(index + 1), 'playStage');
+  return `<div class="screen">
+    ${backButton('openJourneys', Copy.backToJourneysA11y)}
+    ${eyebrow(Copy.journeyLabel(n))}
+    ${title(j.name.toLowerCase())}
+    <div class="stagelist">${stageRows(j)}</div>
+    <div class="spacer"></div>
+    ${button}
+    <div class="test">${eyebrow(Copy.testEyebrow, C.coralLight)}${links(done ? [[Copy.journeysTitle, 'openJourneys']] : [[Copy.testClearStage, 'testClearStage']])}</div>
+  </div>`;
+}
+
+function screenStage() {
+  const st = stageDef();
+  const j = stageJourney();
+  const a = S.stage;
+  const tricks = stageTricksNow();
+  const state = J.stageState(a, st);
+  const intro = J.isExit(st) ? Copy.introExit : st.order === 'fixed' ? Copy.introFixed
+    : st.levels === 1 ? Copy.introSingle : st.levels === 2 ? Copy.introAnyTwo : Copy.introAnyOrder;
+  const rows = tricks.map((t, i) => {
+    const level = a.levels[i];
+    const pickable = J.canPick(a, st, i);
+    const status = level.passed ? Copy.statusPassed : pickable ? Copy.statusNeeds(t.starBar) : Copy.statusWaits;
+    const reflip = level.passed && R.canReflip({ ...a, currentIndex: i })
+      ? `<button class="link" data-action="reflipLevel" data-index="${i}">${Copy.reflip}</button>` : '';
+    return `<div class="levelrow${i === S.selected ? ' selected' : ''}${pickable ? '' : ' dimmed'}">
+      <button class="pick" data-action="selectLevel" data-index="${i}" ${pickable ? '' : 'disabled'} aria-pressed="${i === S.selected}">
+        <span class="trick">${esc(t.name.toLowerCase())}</span>${stars(level.passed ? level.stars : 0, 3, 16, 3)}
+        <span class="meta">${esc(t.recipeLine)}</span><span class="meta"${level.passed ? '' : ` style="color:${C.text2}"`}>${status}</span>
+      </button>${reflip}</div>`;
+  }).join('');
+  const total = state.needed ? `<p class="meta strong">${Copy.stageTotalLine(state.total, state.possible, state.needed)}</p>` : '';
+  const short = state.totalShort ? `<p class="small" style="color:${C.coralLight}">${Copy.totalShort(state.needed - state.total)}</p>` : '';
+  const sel = tricks[S.selected];
+  const selPassed = a.levels[S.selected]?.passed;
+  return `<div class="screen">
+    ${backButton('toMap', Copy.backToA11y(j.name))}
+    ${eyebrow(j.name)}
+    ${title(J.isExit(st) ? Copy.exitTitle : Copy.stageTitle(a.stageIndex + 1))}
+    <div class="lives">${hearts(a.lives, a.totalLives, true)}</div>
+    <p class="body">${intro}</p>
+    <div class="list">${rows}</div>
+    ${total}${short}
+    <div class="spacer"></div>
+    ${sel && (!selPassed || R.canReflip({ ...a, currentIndex: S.selected })) ? primary(selPassed ? `${Copy.reflip}: ${sel.name}` : Copy.playTrick(sel.name), 'playLevel') : ''}
+  </div>`;
+}
+
+function screenStageCleared() {
+  const st = stageDef();
+  const j = stageJourney();
+  const a = S.stage;
+  const tricks = stageTricksNow();
+  const next = STAGES()[a.stageIndex + 1];
+  const nextNames = next ? J.stageTricks(data, j, a.stageIndex + 1).map((t) => t.name) : [];
+  const total = a.levels.reduce((s2, l) => s2 + l.stars, 0);
+  return `<div class="screen">
+    ${eyebrow(Copy.stageClearedEyebrow(j.name, stageName(a.stageIndex)))}
+    ${title(Copy.stageClearedTitle)}
+    ${canvas('phoneHappy', 100, ' role="img" aria-label="The phone, smiling."')}
+    <div class="list">${tricks.map((t, i) => `<div class="measure"><span class="meta">${esc(t.name)}</span>${stars(a.levels[i].stars, 3, 18, 3)}</div>`).join('')}
+      <div class="measure"><span class="meta">${Copy.stageTotalLabel}</span><b>${Copy.starsOf(total, st.levels * 3)}</b></div></div>
+    ${next ? `<div class="card">${eyebrow(J.isExit(next) ? Copy.nextExitLabel : Copy.nextLabel(a.stageIndex + 2))}<p class="body">${esc(Copy.nextBody(next, nextNames))}</p></div>` : ''}
+    <div class="spacer"></div>
+    ${primary(Copy.nextStage, 'nextStage')}
+    ${links([[Copy.journeyMapLink, 'toMap']])}
+  </div>`;
+}
+
+function screenOutOfLives() {
+  const st = stageDef();
+  const j = stageJourney();
+  const a = S.stage;
+  return `<div class="screen">
+    ${eyebrow(Copy.stageClearedEyebrow(j.name, stageName(a.stageIndex)))}
+    ${title(Copy.outTitle)}
+    ${canvas('sleepy', 150, ` role="img" aria-label="${Copy.sleepyA11y}"`)}
+    <div class="lives">${hearts(0, a.totalLives, true)}</div>
+    <p class="lead">${Copy.outBody(st.lives)}</p>
+    <p class="small">${Copy.outNote(a.stageIndex, J.isExit(st))}</p>
+    <div class="spacer"></div>
+    ${outlined(J.isExit(st) ? Copy.restartExit : Copy.restartStage(a.stageIndex + 1), 'restartStage')}
+    ${links([[Copy.journeyMapLink, 'toMap']])}
+  </div>`;
+}
+
+function screenJourneyCleared() {
+  const st = stageDef();
+  const j = stageJourney();
+  const a = S.stage;
+  const list = J.journeysOf(data);
+  const i = list.findIndex((x) => x.id === j.id);
+  const next = list[i + 1];
+  const total = a.levels.reduce((s2, l) => s2 + l.stars, 0);
+  const possible = st.levels * 3;
+  return `<div class="screen">
+    ${eyebrow(Copy.journeyClearedEyebrow(j.name))}
+    ${title(Copy.journeyClearedTitle)}
+    ${canvas('phoneHappy', 100, ' role="img" aria-label="The phone, smiling."')}
+    <div class="list">
+      <div class="measure"><span class="meta">${Copy.exitTotalLabel}</span><b>${Copy.starsOf(total, possible)}</b></div>
+      <div class="measure"><span class="meta">${Copy.neededLabel}</span><b>${Copy.neededValue(st.stageTotal, possible)}</b></div>
+    </div>
+    ${next ? `<div class="card">${eyebrow(Copy.journeyLabel(i + 2))}<p class="cardtitle">${esc(Copy.nextJourneyName(next.name))}</p></div>`
+      : `<div class="card"><p class="cardtitle">${Copy.allClearedTitle}</p><p class="body">${Copy.allClearedBody}</p></div>`}
+    <div class="spacer"></div>
+    ${primary(next ? Copy.startJourney(next.name) : Copy.home, 'startNextJourney')}
   </div>`;
 }
 
 function levelHeader() {
   return `<div class="header">
     <button class="icon" data-action="leaveLevel" aria-label="${Copy.leaveLevelA11y}">${pixelIcon(PIXELS.close, C.text, 14, 14)}</button>
-    <span class="eyebrow grow">${Copy.headerDaily(S.today, (S.attempt?.currentIndex ?? 0) + 1)}</span>
+    <span class="eyebrow grow">${esc(isJourney()
+      ? J.isExit(stageDef()) ? Copy.headerExit(stageJourney().name) : Copy.headerStage(stageJourney().name, S.stage.stageIndex + 1)
+      : Copy.headerDaily(S.today, (S.attempt?.currentIndex ?? 0) + 1))}</span>
     ${hearts(lives(), totalLives())}
   </div>`;
 }
@@ -469,11 +840,18 @@ function measureRows(result) {
     <span class="check${r.onTarget ? '' : ' off'}">${pixelIcon(PIXELS.check, C.cyan, 21, 18)}</span></div>`).join('')}</div>`;
 }
 
+/** Journey mode: the clean-catch button. Continue once the stage is cleared, else the next level, else back to the stage. */
+function journeyCleanButton() {
+  if (stageOver()) return primary(Copy.continueOn, 'continueJourney');
+  return J.nextLevel(S.stage) === null ? primary(Copy.backToStage, 'toStage') : primary(Copy.nextLevel, 'nextLevel');
+}
+
 function phaseResult(r) {
   const o = r.outcome;
-  const a = S.attempt;
+  const a = att();
   if (o.kind === 'cleanCatch') {
     const last = dayIsOver() || R.isLastLevel(a);
+    const button = isJourney() ? journeyCleanButton() : last ? primary(Copy.seeResult, 'seeResultFromClean') : primary(Copy.nextLevel, 'nextLevel');
     return `<div class="screen inner">
       ${title(Copy.cleanTitle)}
       <div class="split">${stars(o.stars, 3, 40, 10)}${canvas('phoneHappy', 90, ' aria-hidden="true"', 90)}</div>
@@ -481,7 +859,7 @@ function phaseResult(r) {
       ${measureRows(r)}
       ${replayBlock(r)}
       <div class="spacer"></div>
-      ${last ? primary(Copy.seeResult, 'seeResultFromClean') : primary(Copy.nextLevel, 'nextLevel')}
+      ${button}
       ${R.canReflip(a) ? links([[Copy.flipAgain, 'openFlipAgain']]) : ''}
     </div>`;
   }
@@ -496,8 +874,8 @@ function phaseResult(r) {
       ${measureRows(r)}
       ${replayBlock(r)}
       <div class="spacer"></div>
-      ${R.canReflip(a) ? primary(Copy.flipAgain, 'openFlipAgain') : ''}
-      ${links([[Copy.finish, 'finishDay']])}
+      ${isJourney() && stageOver() ? primary(Copy.continueOn, 'continueJourney') : R.canReflip(a) ? primary(Copy.flipAgain, 'openFlipAgain') : ''}
+      ${isJourney() ? (stageOver() ? '' : links([[Copy.finish, 'toStage']])) : links([[Copy.finish, 'finishDay']])}
     </div>`;
   }
   if (o.kind === 'notQuite') {
@@ -511,7 +889,7 @@ function phaseResult(r) {
       <p class="small">${Copy.notQuiteTip(reason)}</p>
       ${replayBlock(r)}
       <div class="spacer"></div>
-      ${primary(dayIsOver() ? Copy.seeResult : Copy.goAgain, 'goAgain')}
+      ${primary(isJourney() ? (stageOver() ? Copy.continueOn : Copy.goAgain) : dayIsOver() ? Copy.seeResult : Copy.goAgain, 'goAgain')}
       ${links([[Copy.demo, 'watchDemo']])}
     </div>`;
   }
@@ -525,7 +903,7 @@ function phaseResult(r) {
       <p class="status">${Copy.statusMissed}</p>
       ${replayBlock(r)}
       <div class="spacer"></div>
-      ${outlined(dayIsOver() ? Copy.seeResult : Copy.goAgainWhenReady, 'goAgain')}
+      ${outlined(isJourney() ? (stageOver() ? Copy.continueOn : Copy.goAgainWhenReady) : dayIsOver() ? Copy.seeResult : Copy.goAgainWhenReady, 'goAgain')}
       ${links([[Copy.leaveForNow, 'leaveLevel']])}
     </div>`;
   }
@@ -588,7 +966,7 @@ A.togglePause = () => {
 };
 
 function sheetFlipAgain() {
-  const st = R.current(S.attempt).stars;
+  const st = R.current(att()).stars;
   const after = Math.max(0, lives() - 1);
   return `<div class="scrim" data-action="keepStars"></div>
   <div class="sheet" role="dialog" aria-modal="true">
@@ -598,7 +976,7 @@ function sheetFlipAgain() {
       <div class="measure"><span class="meta">${Copy.livesAfter}</span>${hearts(after, totalLives())}</div>
       <div class="measure"><span class="meta">${Copy.starsAfter}</span>${stars(0)}</div>
     </div>
-    <p class="small"${after === 0 ? ` style="color:${C.coralLight}"` : ''}>${after === 0 ? Copy.lastLifeNote : Copy.flipAgainNote}</p>
+    <p class="small"${after === 0 ? ` style="color:${C.coralLight}"` : ''}>${after === 0 ? (isJourney() ? Copy.journeyLastLifeNote : Copy.lastLifeNote) : Copy.flipAgainNote}</p>
     ${primary(Copy.keepStars(st), 'keepStars')}
     ${outlined(Copy.flipAgain, 'confirmReflip')}
   </div>`;
@@ -647,6 +1025,10 @@ const DRAW = {
   holdCalm: still(({ ctx, w, h }) => drawPhone(ctx, { cx: w / 2, cy: h / 2, s: 1.3, orientation: POSE.flat, camera: POSE.lookDown, face: 'calm' })),
   holdHappy: still(({ ctx, w, h }) => drawPhone(ctx, { cx: w / 2, cy: h / 2, s: 1.3, orientation: POSE.flat, camera: POSE.lookDown, face: 'happy' })),
   phoneHappy: still(({ ctx, w, h }) => drawPhone(ctx, { cx: w / 2, cy: h / 2, s: 0.6, face: 'happy' })),
+  sleepy: still(({ ctx, w, h }) => {
+    drawCushion(ctx, w / 2, h - 34);
+    drawPhone(ctx, { cx: w / 2, cy: h - 52, s: 0.9, orientation: POSE.flat, camera: POSE.lookDown, face: 'sleepy' });
+  }),
   phoneAlmost: still(({ ctx, w, h }) => drawPhone(ctx, { cx: w / 2, cy: h / 2, s: 0.6, face: 'almost' })),
   demo(cv) {
     const c = setup(cv);
@@ -695,8 +1077,12 @@ const DRAW = {
 const root = document.getElementById('app');
 let shown = '';
 function render() {
-  const screens = { daily: screenDaily, safePlay: screenSafePlay, settings: screenSettings, level: screenLevel, dailyResult: screenDailyResult };
-  root.innerHTML = (screens[S.screen] ?? screenDaily)();
+  const screens = {
+    home: screenHome, daily: screenDaily, safePlay: screenSafePlay, settings: screenSettings, level: screenLevel, dailyResult: screenDailyResult,
+    journeys: screenJourneys, journeyMap: screenJourneyMap, stage: screenStage, stageCleared: screenStageCleared,
+    outOfLives: screenOutOfLives, journeyCleared: screenJourneyCleared,
+  };
+  root.innerHTML = (screens[S.screen] ?? screenHome)();
   drawCanvases();
   // Back to the top only when the screen or phase changes, not on a refresh in place.
   const where = `${S.screen}/${S.phase}`;
@@ -724,7 +1110,7 @@ document.addEventListener('visibilitychange', () => {
   const day = R.todayNumber(data.dailyThree.epoch);
   if (day !== S.today && S.screen !== 'level') {
     loadDay();
-    S.screen = 'daily';
+    S.screen = 'home';
     render();
   }
 });
@@ -737,7 +1123,7 @@ addEventListener('resize', () => {
 
 loadDay();
 if (!store.get('seenSafePlay', false)) {
-  S.safePlayReturn = 'daily';
+  S.safePlayReturn = 'home';
   S.screen = 'safePlay';
 }
 render();
