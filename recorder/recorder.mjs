@@ -3,8 +3,10 @@
 // flip recorder (plus the raw browser readings after the shared columns).
 // It also measures what the spike needs: the real delivery rate, gravity's
 // sign, whether acceleration without gravity arrives, and the spin direction.
-import { toCSV } from '../shared/csv.mjs';
+import { toCSV, parseCSV, setMeta } from '../shared/csv.mjs';
 import { WebSampleReader, totalG, G } from '../shared/sample.mjs';
+import { FlightTracker, LiveAttitude, measure, flightInWorld, peakHeight, LIMITS, Q_IDENTITY } from '../shared/flight.mjs';
+import { PhoneCanvas, drawLive, drawFlight } from './view.mjs';
 
 const LABELS = [
   ['the-hop', 'The Hop'], ['the-float', 'The Float'], ['still-hop', 'Still Hop'],
@@ -95,9 +97,11 @@ function onMotion(e) {
   stats.events += 1;
   if (Number.isFinite(e.interval)) stats.reported.push(e.interval);
   if (e.acceleration && Number.isFinite(e.acceleration.x)) stats.withAcc += 1;
-  if (!reader.calibrated) reader.calibrate(e);
+  if (!reader.calibrated) reader.calibrate(e, flatSetting ? PALM : undefined);
 
   const s = reader.convert(e);
+  lastGravity = s.gravity;
+  if (flatSetting) settingFlat(s);
   if (lastT !== null) {
     const dt = s.t - lastT;
     if (dt > 0 && dt < 0.5) stats.intervals.push(dt * 1000);
@@ -135,7 +139,39 @@ function onMotion(e) {
 
   if (spinCheck) spinCheck.alpha += (e.rotationRate?.alpha ?? 0) * dt;
   liveSample = { a, w };
+
+  // What the app would make of it, for the live view.
+  const event = tracker.push(s);
+  if (tracker.results.length > 5) tracker.results.splice(0, tracker.results.length - 5);
+  liveAttitude.push(s, dt, tracker.phase === 'steady');
+  if (event === 'caught') landed = { position: flightInWorld(tracker.flight).position(tracker.flight.catchT - tracker.flight.release), until: Infinity };
+  if (event === 'finished' || event === 'disarmed') landed = landed && { ...landed, until: s.t + 1.5 };
+  if (landed && s.t > landed.until) landed = null;
 }
+
+// ---- live view ----
+const tracker = new FlightTracker();
+const liveAttitude = new LiveAttitude();
+const liveView = new PhoneCanvas($('live-view'));
+let landed = null;
+let lastGravity = [0, 0, -1];
+function liveLabel() {
+  const air = tracker.airTime;
+  if (air !== null) return `in the air ${air.toFixed(2)} s`;
+  if (landed) return tracker.phase === 'settled' ? 'landed' : 'landed: hold still for the next one';
+  if (flatSetting) return 'setting flat: hold still';
+  if (tracker.phase === 'settling' && lastGravity[2] > -0.85) return 'not ready: the app needs it within 30° of level';
+  return { settling: 'not ready: hold it still', steady: 'ready', launching: 'leaving your hand' }[tracker.phase] ?? '';
+}
+function liveFrame() {
+  if (!$('live').hidden && liveAttitude.q) {
+    const air = tracker.airTime;
+    const position = air !== null ? flightInWorld(tracker.flight).position(air) : landed?.position ?? null;
+    drawLive(liveView, { q: liveAttitude.display(), position, label: liveLabel() });
+  }
+  requestAnimationFrame(liveFrame);
+}
+requestAnimationFrame(liveFrame);
 
 // ---- live readout, about ten times a second ----
 let liveSample = null;
@@ -189,6 +225,39 @@ $('spin-check').addEventListener('click', () => {
   $('spin').textContent = turned > 0 ? `matches Core Motion (${turned.toFixed(0)}°)` : `opposite to Core Motion (${turned.toFixed(0)}°): corrected`;
 });
 
+// ---- set flat: a table or a palm becomes the flat pose ----
+const PALM = { flatShare: 0.7, maxRate: 10, tolerance: 0.6 };
+let flatSetting = null; // { started, gravity: [] } while the button is working
+$('set-flat').addEventListener('click', () => {
+  flatSetting = { started: null, gravity: [] };
+  reader.reset();
+  $('set-flat').disabled = true;
+  $('flat').textContent = 'hold it still, screen up…';
+});
+function settingFlat(s) {
+  flatSetting.started ??= s.t;
+  const still = Math.hypot(...s.userAccel) < 0.06 && Math.hypot(...s.rotationRate) < 0.2;
+  if (reader.calibrated && still && s.gravity[2] < -0.7) flatSetting.gravity.push(s.gravity);
+  else if (reader.calibrated) flatSetting.gravity = [];
+  if (flatSetting.gravity.length >= 20) {
+    const g = flatSetting.gravity.reduce((a, b) => a.map((x, i) => x + b[i] / flatSetting.gravity.length), [0, 0, 0]);
+    liveAttitude.setFlat(g);
+    tracker.rearm();
+    landed = null;
+    flatSetting = null;
+    $('set-flat').disabled = false;
+    $('flat').textContent = `set here, ${Math.round(liveAttitude.referenceTilt)}° from level`;
+    return;
+  }
+  if (s.t - flatSetting.started > 6) {
+    flatSetting = null;
+    $('set-flat').disabled = false;
+    $('flat').textContent = reader.calibrated
+      ? "not set: it didn't stay still. Try again"
+      : "not set: hold it screen up and still, then try again";
+  }
+}
+
 // ---- saving ----
 function save(windowSeconds) {
   if (!buffer.length) return;
@@ -201,13 +270,15 @@ function save(windowSeconds) {
   const meta = {
     label, quality, note: $('note').value, platform: 'web',
     device: `web · ${navigator.userAgent}`,
-    system: `gravity sign ${reader.sign ?? 'unset'}, rotation sign ${reader.rotationSign}`,
+    system: `gravity sign ${reader.sign ?? 'unset'}, rotation sign ${reader.rotationSign}, flat ${Math.round(liveAttitude.referenceTilt)}° from level`,
     created,
   };
   const id = `${created.replace(/[-:]/g, '').replace(/\.\d+Z$/, '')}-${label}-${quality}-web`;
-  const csv = toCSV(meta, samples);
+  const csv = setMeta(toCSV(meta, samples), 'flat-reference', liveAttitude.reference.map((x) => x.toFixed(6)).join(','));
   stats.saved += 1;
-  putRecording({ id, label, quality, created, rows: samples.length, seconds: end - samples[0].t, peak, csv }).then(renderList);
+  const record = { id, label, quality, created, rows: samples.length, seconds: end - samples[0].t, peak, csv };
+  putRecording(record).then(renderList);
+  showSeen(record, measure(samples), liveAttitude.reference);
   peak = 0;
   $('status').dataset.hold = '1';
   $('status').textContent = `Saved: ${LABELS.find(([k]) => k === label)[1]}. Hold still for the next one.`;
@@ -216,6 +287,131 @@ function save(windowSeconds) {
 $('save').addEventListener('click', () => {
   captureAt = null;
   save(MANUAL_WINDOW);
+});
+
+// ---- what the app saw: a replay of the measured flip, and feedback on it ----
+const FEEDBACK = [
+  ['turn', 'Turn'], ['height', 'Height'], ['sideways', 'Sideways'],
+  ['wobble', 'Tilt or wobble'], ['landing', 'Landing'], ['missed', 'Missed the flip'],
+];
+const seenView = new PhoneCanvas($('seen-view'));
+let seen = null; // { record, result, start, scrub, chips }
+let seenRaf = 0;
+const playSeen = () => {
+  cancelAnimationFrame(seenRaf);
+  seenRaf = requestAnimationFrame(seenFrame);
+};
+for (const [id, name] of FEEDBACK) {
+  const b = document.createElement('button');
+  b.className = 'chip';
+  b.dataset.id = id;
+  b.textContent = name;
+  b.setAttribute('aria-pressed', 'false');
+  b.addEventListener('click', () => {
+    const on = b.getAttribute('aria-pressed') !== 'true';
+    b.setAttribute('aria-pressed', String(on));
+    if (seen) on ? seen.chips.add(id) : seen.chips.delete(id);
+  });
+  $('fb-chips').append(b);
+}
+
+const cm = (m) => Math.round(m * 100);
+const deg = (d) => `${Math.round(d)}°`;
+function facts(r) {
+  const top = peakHeight(r.flight);
+  const rows = [
+    ['In the air', `${r.hang.toFixed(2)} s${r.hang > LIMITS.hangTimeCapSeconds ? ': over 0.5 s, too high' : ''}`],
+    ['Highest', `${cm(top)} cm above where it left your hand`],
+    ['Came down', Math.abs(r.height) < 0.02 ? 'level with where it left'
+      : `${Math.abs(cm(r.height))} cm ${r.height > 0 ? 'higher' : 'lower'}${r.height < -LIMITS.dropBelowMeters ? ': counts as a drop' : ''}`],
+    ['Sideways', `${cm(r.drift)} cm`],
+    ['Turned', `spin ${deg(r.turned[2])} · flip ${deg(r.turned[0])} · roll ${deg(r.turned[1])}`],
+    ['Landing', `${{ screenUp: 'screen up', faceDown: 'face down', onEdge: 'on its edge' }[r.caught]}, ${
+      r.noCatch ? 'never caught' : r.soft ? 'soft' : 'hard'} (${r.peak.toFixed(1)} g)`],
+  ];
+  return rows;
+}
+const seenSummary = (r) => r
+  ? `hang=${r.hang.toFixed(3)} top=${peakHeight(r.flight).toFixed(3)} down=${r.height.toFixed(3)} drift=${r.drift.toFixed(3)} turned=${r.turned.map((x) => x.toFixed(0)).join('/')} caught=${r.caught} soft=${r.soft}`
+  : 'no flip found';
+
+function showSeen(record, results, reference = Q_IDENTITY) {
+  const result = results[results.length - 1] ?? null;
+  seen = { record, result, reference, start: performance.now(), scrub: null, chips: new Set() };
+  $('seen').hidden = false;
+  const name = LABELS.find(([k]) => k === record.label)?.[1] ?? record.label;
+  $('seen-title').textContent = `${name} · ${new Date(record.created).toLocaleTimeString()}${results.length > 1 ? ` · last of ${results.length} flips` : ''}`;
+  const dl = $('seen-facts');
+  dl.replaceChildren();
+  for (const [k, v] of result ? facts(result) : [['Nothing', 'the app found no flip here. It needs the phone flat and still for a second before it leaves your hand.']]) {
+    const dt = document.createElement('dt');
+    dt.textContent = k;
+    const dd = document.createElement('dd');
+    dd.textContent = v;
+    dl.append(dt, dd);
+  }
+  $('replay').hidden = !result;
+  $('fb-detail').hidden = true;
+  $('fb-note').value = '';
+  for (const b of $('fb-chips').children) b.setAttribute('aria-pressed', 'false');
+  for (const id of ['fb-right', 'fb-off']) $(id).classList.remove('chosen');
+  $('fb-status').textContent = record.feedback ? `Feedback saved: ${record.feedback}` : '';
+  playSeen();
+}
+
+// Plays at half speed from just before it leaves your hand to just after the catch.
+function seenFrame(now) {
+  if (!seen) return;
+  const { result } = seen;
+  if (!result) {
+    seenView.fit();
+    seenView.text('no flip found', seenView.w / 2, seenView.h / 2, { align: 'center' });
+    return;
+  }
+  const tau = seen.scrub ?? ((now - seen.start) / 1000) * 0.5 - 0.15;
+  drawFlight(seenView, result, tau, seen.reference);
+  if (seen.scrub === null && tau < result.hang + 0.3) seenRaf = requestAnimationFrame(seenFrame);
+}
+$('replay').addEventListener('click', () => {
+  if (!seen) return;
+  seen.scrub = null;
+  seen.start = performance.now();
+  playSeen();
+});
+// Drag across the replay to move through the flight.
+$('seen-view').addEventListener('pointermove', (e) => {
+  if (!seen?.result || (e.pointerType === 'mouse' && !e.buttons)) return;
+  const box = $('seen-view').getBoundingClientRect();
+  seen.scrub = Math.min(Math.max((e.clientX - box.left) / box.width, 0), 1) * seen.result.hang;
+  playSeen();
+});
+
+async function saveFeedback(value, note) {
+  if (!seen) return;
+  const r = seen.record;
+  let csv = setMeta(r.csv, 'feedback', value);
+  csv = setMeta(csv, 'feedback-note', note);
+  csv = setMeta(csv, 'seen', seenSummary(seen.result));
+  Object.assign(r, { csv, feedback: value });
+  await putRecording(r);
+  $('fb-status').textContent = `Feedback saved to this recording: ${value}. It goes along when you share it.`;
+  renderList();
+}
+$('fb-right').addEventListener('click', () => {
+  $('fb-right').classList.add('chosen');
+  $('fb-off').classList.remove('chosen');
+  $('fb-detail').hidden = true;
+  saveFeedback('right', '');
+});
+$('fb-off').addEventListener('click', () => {
+  $('fb-off').classList.add('chosen');
+  $('fb-right').classList.remove('chosen');
+  $('fb-detail').hidden = false;
+  $('fb-status').textContent = '';
+});
+$('fb-save').addEventListener('click', () => {
+  const picked = FEEDBACK.filter(([k]) => seen?.chips.has(k)).map(([k]) => k);
+  saveFeedback(picked.length ? `off: ${picked.join(', ')}` : 'off', $('fb-note').value);
 });
 
 // ---- list and sharing ----
@@ -247,9 +443,21 @@ async function renderList() {
     const li = document.createElement('li');
     const name = LABELS.find(([k]) => k === r.label)?.[1] ?? r.label;
     const quality = QUALITIES.find(([k]) => k === r.quality)?.[1] ?? r.quality;
-    li.innerHTML = `<b></b><span class="meta"></span><span class="actions"><button class="link" data-act="share">Share</button><button class="link" data-act="delete">Delete</button></span>`;
+    li.innerHTML = `<b></b><span class="meta"></span><span class="actions"><button class="link" data-act="view">View</button><button class="link" data-act="share">Share</button><button class="link" data-act="delete">Delete</button></span>`;
     li.querySelector('b').textContent = name;
     li.querySelector('.meta').textContent = `${quality} · ${new Date(r.created).toLocaleTimeString()} · ${r.rows} samples over ${r.seconds.toFixed(1)} s · peak ${Math.round(r.peak)}°/s`;
+    if (r.feedback) {
+      const tag = document.createElement('span');
+      tag.className = 'tag';
+      tag.textContent = ` · feedback: ${r.feedback}`;
+      li.querySelector('.meta').append(tag);
+    }
+    li.querySelector('[data-act=view]').addEventListener('click', () => {
+      const rec = parseCSV(r.csv);
+      const ref = rec?.meta['flat-reference']?.split(',').map(Number);
+      showSeen(r, rec ? measure(rec.samples) : [], ref?.length === 4 && ref.every(Number.isFinite) ? ref : Q_IDENTITY);
+      $('seen').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
     li.querySelector('[data-act=share]').addEventListener('click', () => shareFiles([fileFor(r)], name));
     li.querySelector('[data-act=delete]').addEventListener('click', async () => {
       await deleteRecording(r.id);

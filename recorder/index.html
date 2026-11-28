@@ -22,6 +22,8 @@
     <section id="live" hidden>
       <div class="bar" id="bar" aria-label="Steadiness"></div>
       <p class="status" id="status">Lay the phone flat, screen up, and hold still</p>
+      <canvas id="live-view" class="view" aria-label="Where the app thinks the phone is"></canvas>
+      <p class="legend"><i class="sw screen"></i>screen <i class="sw back"></i>back <i class="sw top"></i>top edge · ruler in cm</p>
       <div class="stats">
         <div><span>Rate</span><b id="rate">–</b></div>
         <div><span>Total accel</span><b id="accel">–</b></div>
@@ -33,7 +35,10 @@
         <dt>Acceleration without gravity</dt><dd id="acc">–</dd>
         <dt>Reported interval</dt><dd id="interval">–</dd>
         <dt>Spin direction</dt><dd id="spin">not checked</dd>
+        <dt>Flat</dt><dd id="flat">level (not set)</dd>
       </dl>
+      <button id="set-flat" class="outlined">Set flat</button>
+      <p class="meta">Hold the phone still, screen up, on a table or in your palm, and tap Set flat. The drawing treats that pose as flat, and gravity's sign is checked again.</p>
       <button id="spin-check" class="outlined">Check spin direction</button>
     </section>
 
@@ -43,6 +48,30 @@
       <label>Note <input id="note" placeholder="optional"></label>
       <label class="toggle"><input type="checkbox" id="auto" checked> Save each flip automatically</label>
       <button id="save" class="outlined">Save last 4 s</button>
+    </section>
+
+    <section id="seen" hidden>
+      <div class="row">
+        <p class="eyebrow">What the app saw</p>
+        <button id="replay" class="link">Replay</button>
+      </div>
+      <p class="meta" id="seen-title"></p>
+      <canvas id="seen-view" class="view tall" aria-label="Replay of the flip the app measured"></canvas>
+      <dl class="checks" id="seen-facts"></dl>
+      <div id="feedback">
+        <p class="ask">Does this match what your phone did?</p>
+        <div class="pair">
+          <button id="fb-right" class="outlined">Looks right</button>
+          <button id="fb-off" class="outlined">Something's off</button>
+        </div>
+        <div id="fb-detail" hidden>
+          <p class="meta">What was different? Tap all that apply.</p>
+          <div class="chips" id="fb-chips"></div>
+          <label>Note <input id="fb-note" placeholder="optional"></label>
+          <button id="fb-save" class="outlined">Save feedback</button>
+        </div>
+        <p class="meta" id="fb-status"></p>
+      </div>
     </section>
 
     <section id="list" hidden>

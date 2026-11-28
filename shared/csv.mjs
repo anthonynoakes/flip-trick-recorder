@@ -38,6 +38,23 @@ export function toCSV(meta, samples) {
   return lines.join('\n') + '\n';
 }
 
+/**
+ * Sets one "# key: value" line in a recording, replacing any line with that key
+ * or adding it before the units line. Readers ignore keys they don't know, so
+ * the web recorder uses this for the feedback on what the app saw.
+ */
+export function setMeta(csv, key, value) {
+  const lines = csv.split('\n');
+  const line = `# ${key}: ${clean(value)}`;
+  const at = lines.findIndex((l) => l.startsWith(`# ${key}:`));
+  if (at >= 0) lines[at] = line;
+  else {
+    const units = lines.findIndex((l) => l.startsWith('# units:') || !l.startsWith('#'));
+    lines.splice(units < 0 ? lines.length : units, 0, line);
+  }
+  return lines.join('\n');
+}
+
 /** Parses a recording; returns null for any other file. */
 export function parseCSV(text) {
   const meta = {};

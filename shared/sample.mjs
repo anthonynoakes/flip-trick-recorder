@@ -29,16 +29,25 @@ export class WebSampleReader {
     return this.sign !== null;
   }
 
+  /** Forgets the sign, to learn it again. */
+  reset() {
+    this.sign = null;
+    this.restZ = [];
+    this.gravityLP = null;
+  }
+
   /**
    * Learns the sign of gravity while the phone lies still, screen up: the one
    * moment its true direction is known. Call with each raw event until calibrated.
+   * The defaults suit a phone left on a table; the Set flat button loosens them
+   * for a phone held in a palm (flatShare 0.7 is within about 45° of level).
    */
-  calibrate(e) {
+  calibrate(e, { flatShare = 0.95, maxRate = 5, tolerance = 0.4 } = {}) {
     const ig = vec(e.accelerationIncludingGravity);
     const rr = e.rotationRate;
     if (!ig) return false;
-    const still = Math.abs(len(ig) - G) < 0.4 && (!rr || Math.hypot(rr.alpha ?? 0, rr.beta ?? 0, rr.gamma ?? 0) < 5);
-    const flat = Math.abs(ig[2]) > 0.95 * G;
+    const still = Math.abs(len(ig) - G) < tolerance && (!rr || Math.hypot(rr.alpha ?? 0, rr.beta ?? 0, rr.gamma ?? 0) < maxRate);
+    const flat = Math.abs(ig[2]) > flatShare * G;
     if (!still || !flat) {
       this.restZ = [];
       return false;
