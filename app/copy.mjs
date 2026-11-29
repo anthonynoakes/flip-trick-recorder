@@ -376,6 +376,7 @@ export const Copy = {
 
   // web test build. WEB
   testEyebrow: 'Web test build',
+  testBuild: (build) => `Web test build · ${build}`,
   simulateEyebrow: 'Test: simulate a flip',
   recorderLink: 'Flip recorder',
   resetToday: 'Reset today',

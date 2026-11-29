@@ -24,6 +24,13 @@ const AUTO_WINDOW = 5;
 const MANUAL_WINDOW = 4;
 
 const $ = (id) => document.getElementById(id);
+// When this copy was published (tools/stamp.mjs writes it), for checking a phone has the latest.
+{
+  const v = document.querySelector('meta[name="build"]')?.content;
+  const d = v && v !== 'dev' ? new Date(v) : null;
+  const when = d && !Number.isNaN(d.getTime()) ? d.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : 'local';
+  if ($('build')) $('build').textContent = `Build ${when}`;
+}
 const reader = new WebSampleReader();
 let buffer = [];
 let peak = 0;

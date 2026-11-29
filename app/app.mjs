@@ -16,7 +16,14 @@ import { qmul } from '../shared/flight.mjs';
 import { synth, variant, variantsFor, VARIANT_LABELS, PANEL } from '../shared/synthetic.mjs';
 
 const VERSION = '0.3 web';
-const data = await (await fetch('./game-data.json')).json();
+// no-cache: always ask whether the data changed (an ETag check), so a deploy's data arrives with its code.
+const data = await (await fetch('./game-data.json', { cache: 'no-cache' })).json();
+/** When this copy was published (tools/stamp.mjs writes it), for checking a phone has the latest. */
+const BUILD = (() => {
+  const v = document.querySelector('meta[name="build"]')?.content;
+  const d = v && v !== 'dev' ? new Date(v) : null;
+  return d && !Number.isNaN(d.getTime()) ? d.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : 'local';
+})();
 const motion = new MotionService(data);
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -861,7 +868,7 @@ function screenSettings() {
     </div>
     ${S.settingsNote ? `<p class="meta">${esc(S.settingsNote)}</p>` : ''}
     <div class="spacer"></div>
-    <div class="test">${eyebrow(Copy.testEyebrow, C.coralLight)}${links([[Copy.recorderLink, null, '../recorder/'], [Copy.resetToday, 'resetToday'], [Copy.resetJourneys, 'resetJourneys']])}</div>
+    <div class="test">${eyebrow(Copy.testBuild(BUILD), C.coralLight)}${links([[Copy.recorderLink, null, '../recorder/'], [Copy.resetToday, 'resetToday'], [Copy.resetJourneys, 'resetJourneys']])}</div>
     <p class="meta center">${Copy.settingsFooter(VERSION)}</p>
   </div>`;
 }
@@ -894,7 +901,7 @@ function screenHome() {
       <div class="split"><p class="cardtitle">${esc(j.name.toLowerCase())}</p>${stageBlocks(j.id)}</div>
     </button>
     <div class="spacer"></div>
-    <div class="test">${eyebrow(Copy.testEyebrow, C.coralLight)}${links([[Copy.recorderLink, null, '../recorder/'], [Copy.resetToday, 'resetToday'], [Copy.resetJourneys, 'resetJourneys'], [Copy.fillPast, 'fillPast'], [Copy.clearPast, 'clearPast']])}</div>
+    <div class="test">${eyebrow(Copy.testBuild(BUILD), C.coralLight)}${links([[Copy.recorderLink, null, '../recorder/'], [Copy.resetToday, 'resetToday'], [Copy.resetJourneys, 'resetJourneys'], [Copy.fillPast, 'fillPast'], [Copy.clearPast, 'clearPast']])}</div>
   </div>${S.calendar ? sheetCalendar(results) : ''}`;
 }
 
@@ -963,7 +970,7 @@ function screenJourneyMap() {
     <div class="stagelist">${stageRows(j)}</div>
     <div class="spacer"></div>
     ${button}
-    <div class="test">${eyebrow(Copy.testEyebrow, C.coralLight)}${links(done ? [[Copy.journeysTitle, 'openJourneys']] : [[Copy.testClearStage, 'testClearStage']])}</div>
+    <div class="test">${eyebrow(Copy.testBuild(BUILD), C.coralLight)}${links(done ? [[Copy.journeysTitle, 'openJourneys']] : [[Copy.testClearStage, 'testClearStage']])}</div>
   </div>`;
 }
 
