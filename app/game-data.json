@@ -1,6 +1,6 @@
 {
   "version": "0.3",
-  "note": "Runtime data for Daily Three and the journeys. Rules follow the app spec v0.1 and handoff/game-data.json. Every sensing and scoring number is a placeholder until recorded test flips set it, and so are the new tricks' star bars, demo times and wording (drafts in the spec's pattern).",
+  "note": "Runtime data for Daily Three and the journeys. Rules follow the app spec v0.1 and handoff/game-data.json. Every sensing and scoring number is a placeholder until recorded test flips set it, and so are the new tricks' star bars, demo times and wording (drafts in the spec's pattern). Each trick is a recipe (what the trick is, which drives the demo, the wording and the synthetic flips) plus optional checks (how strictly a flip is judged: scored, shown or off, with their own margins and window). The Hop and The Float have loose checks for new players; the Swift core and the fixtures judge the recipe alone.",
   "limits": {
     "hangTimeCapSeconds": 0.5,
     "minHangTimeSeconds": 0.1,
@@ -78,9 +78,29 @@
       "catchZone": true,
       "starBar": 1,
       "demoHangTimeSeconds": 0.25,
-      "prompt": "The Hop: a low hop with no turn, caught screen up, right where it left your hand.",
-      "airCaption": "a low hop, no turn",
-      "recipeLine": "No turn · 0.25 s · caught screen up"
+      "prompt": "The Hop: a low hop, caught any side up, right where it left your hand.",
+      "airCaption": "a low hop",
+      "recipeLine": "Any low hop · any side up",
+      "checks": {
+        "stillness": {
+          "mode": "off"
+        },
+        "hangTime": {
+          "mode": "scored",
+          "window": {
+            "target": 0.25,
+            "min": 0.1,
+            "max": 0.5
+          }
+        },
+        "caught": {
+          "mode": "shown"
+        },
+        "catchSpot": {
+          "mode": "scored",
+          "marginMeters": 0.4
+        }
+      }
     },
     {
       "id": "the-float",
@@ -99,9 +119,25 @@
         "stillnessDegrees": 25
       },
       "demoHangTimeSeconds": 0.45,
-      "prompt": "The Float: a level hop with no turn, timed to hit its window, caught screen up, right where it left your hand.",
-      "airCaption": "a level float, no turn",
-      "recipeLine": "No turn · 0.40–0.50 s · caught screen up"
+      "prompt": "The Float: a level hop timed to hit its window, caught any side up, right where it left your hand.",
+      "airCaption": "a level float",
+      "recipeLine": "0.30–0.50 s · any side up",
+      "checks": {
+        "stillness": {
+          "mode": "shown"
+        },
+        "hangTime": {
+          "mode": "scored",
+          "window": {
+            "target": 0.45,
+            "min": 0.3,
+            "max": 0.5
+          }
+        },
+        "caught": {
+          "mode": "shown"
+        }
+      }
     },
     {
       "id": "still-hop",

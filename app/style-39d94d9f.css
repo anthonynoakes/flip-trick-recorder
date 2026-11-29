@@ -92,6 +92,7 @@ p.center { display: block; }
 .measure .meta { flex: 1; }
 .measure b { font-size: 14px; }
 .check.off { visibility: hidden; }
+.measure .unscored { font-size: 12px; color: var(--text-2); white-space: nowrap; }
 
 .gauge .track { position: relative; height: 22px; }
 .gauge .track::before { content: ""; position: absolute; left: 0; right: 0; top: 4px; height: 14px; background: var(--dim); }
