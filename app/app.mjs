@@ -679,52 +679,51 @@ function dayLine() {
   return `<div class="dayline"><b>${esc(isToday ? Copy.todayLabel : Copy.pastLabel(S.day))}</b><span>${esc(longDate(S.day))}</span><i></i></div>`;
 }
 
-/** The selected day's card: its set, where it stands and the one button that plays it. */
+/** The selected day's card: the day, its three tricks and how each went, and the one button that plays it. */
 function dayCard() {
   const a = S.attempt;
   const isToday = S.day === S.today;
   const over = !!a && (a.finished || R.outOfLives(a));
   const label = !a ? (isToday ? Copy.playDay : Copy.playLate) : over ? Copy.seeDayResult : Copy.continueDay;
+  const st = displayedStreaks();
+  const rows = S.set.map((trick, i) => {
+    const d = R.DIFFICULTIES[i];
+    const level = a?.levels[i];
+    let right = '';
+    if (level?.passed) right = stars(level.stars, 3, 14, 2);
+    else if (a?.finished) right = pixelIcon(PIXELS.miss, C.coral, 14, 14);
+    else if (isToday) right = `<span class="meta">${Copy.streakShort}</span><b class="yellow">${st[d]}</b>`;
+    return `<div class="setrow"><span class="eyebrow">${Copy.difficulty(d)}</span><b class="name">${esc(trick.name.toLowerCase())}</b><span class="right">${right}</span></div>`;
+  }).join('');
   let status = '';
-  if (a?.finished) {
-    status = `<div class="marks">${a.levels.map((l) => (l.passed ? stars(l.stars, 3, 14, 2) : pixelIcon(PIXELS.miss, C.coral, 14, 14))).join('')}</div>
-      <p class="meta strong">Levels ${R.levelsPassed(a.levels)}/3 · Stars ${R.starsBanked(a.levels)}/9${a.late ? ` · <span class="latetag">${Copy.lateTag}</span>` : ''}</p>`;
-  } else if (a) {
-    status = `<div class="lives">${hearts(a.lives, a.totalLives ?? data.dailyThree.lives)}<span class="meta">${Copy.dayLevel(Math.min(a.currentIndex, 2) + 1)}</span></div>`;
-  } else if (!isToday) {
-    status = `<p class="meta">${Copy.missedNote}</p>`;
-  }
+  if (a?.finished) status = `<span class="meta strong">${R.starsBanked(a.levels)}/9 stars${a.late ? ` · <span class="latetag">${Copy.lateShort}</span>` : ''}</span>`;
+  else if (a) status = `${hearts(a.lives, a.totalLives ?? data.dailyThree.lives)}<span class="meta">${Copy.dayLevelShort(Math.min(a.currentIndex, 2) + 1)}</span>`;
+  else if (isToday) status = hearts(data.dailyThree.lives, data.dailyThree.lives);
+  else status = `<span class="meta">${Copy.lateNoStreak}</span>`;
   return `<div class="card daycard">
-    <div class="dayhead"><div>${eyebrow(Copy.dailyLabel(S.day))}<p class="cardtitle">${esc(Copy.daySetTitle(isToday, weekday(S.day)))}</p><p class="meta">${Copy.daySub}</p></div>${canvas('dayArt', 118, ' aria-hidden="true"', 92)}</div>
-    ${status}
-    <button class="go" data-action="start">${esc(label)}${pixelIcon(PIXELS.chevronRight, C.ground, 8, 12)}</button>
+    <div class="dayhead"><div>${eyebrow(Copy.dailyLabel(S.day))}<p class="cardtitle">${esc(Copy.daySetTitle(isToday, weekday(S.day)))}</p></div>${canvas('dayArt', 64, ' aria-hidden="true"', 76)}</div>
+    <div class="setrows">${rows}</div>
+    <div class="dayfoot"><button class="go" data-action="start">${esc(label)}${pixelIcon(PIXELS.chevronRight, C.ground, 8, 12)}</button><span class="status">${status}</span></div>
   </div>`;
 }
 
-/** Your own history: how many days ended on each star total, the selected day picked out. */
+/** Your own history: how many days ended on each star total, the selected day in yellow with its count. */
 function starsChart(results) {
-  const days = Object.entries(results).map(([d, r]) => ({ day: Number(d), ...r }));
-  if (!days.length) return `<div class="card chart">${eyebrow(Copy.chartLabel)}<p class="meta">${Copy.chartEmpty}</p></div>`;
+  const days = Object.values(results);
+  if (!days.length) return `<div class="card chart"><div class="split">${eyebrow(Copy.chartLabel)}<span class="meta">${Copy.chartEmptyShort}</span></div></div>`;
   const counts = Array.from({ length: 10 }, (_, i) => days.filter((r) => r.stars === i).length);
   const max = Math.max(1, ...counts);
   const sel = results[S.day];
   const cols = counts.map((c, i) => {
     const mine = !!sel && sel.stars === i;
-    return `<div class="col${mine ? ' this' : ''}" role="listitem" aria-label="${Copy.chartBar(i, c)}" title="${Copy.chartBar(i, c)}">
-      <span class="b">${(() => {
-        const h = c ? Math.max(6, Math.round((c / max) * 100)) : 0;
-        return `<i style="height:${h}%"></i>${mine ? `<em style="bottom:calc(${h}% + 2px)">${c}</em>` : ''}`;
-      })()}</span><span class="x">${i}</span></div>`;
+    const h = c ? Math.max(6, Math.round((c / max) * 100)) : 0;
+    return `<div class="col${mine ? ' this' : ''}" role="listitem" aria-label="${Copy.chartBar(i, c)}${mine ? `, ${Copy.chartThisA11y}` : ''}" title="${Copy.chartBar(i, c)}">
+      <span class="b"><i style="height:${h}%"></i>${mine ? `<em style="bottom:calc(${h}% + 2px)">${c}</em>` : ''}</span><span class="x">${i}</span></div>`;
   }).join('');
   const best = Math.max(...days.map((r) => r.stars));
-  const late = days.filter((r) => r.late).length;
-  const name = S.day === S.today ? Copy.todayLabel : `${weekday(S.day)} #${S.day}`;
   return `<div class="card chart">
-    ${eyebrow(Copy.chartLabel)}
+    <div class="split">${eyebrow(Copy.chartLabel)}<span class="meta">${Copy.chartSummaryShort(days.length, best)}</span></div>
     <div class="bars" role="list" aria-label="${Copy.chartLabel}">${cols}</div>
-    <p class="meta axis">${Copy.chartAxis}</p>
-    ${sel ? `<p class="meta key"><i aria-hidden="true"></i>${esc(Copy.chartThisDay(name, sel.stars))}</p>` : ''}
-    <p class="meta">${Copy.chartSummary(days.length, late, best)}</p>
   </div>`;
 }
 
@@ -767,31 +766,14 @@ function sheetCalendar(results) {
 function screenDaily() {
   const results = dayResults();
   const a = S.attempt;
-  const isToday = S.day === S.today;
-  const st = displayedStreaks();
-  const rows = S.set.map((trick, i) => {
-    const d = R.DIFFICULTIES[i];
-    const level = a?.levels[i];
-    const status = level?.passed
-      ? `<div class="passed">${stars(level.stars, 3, 16, 3)}<span class="meta">${Copy.levelPassed}</span></div>`
-      : a?.finished ? `<p class="meta" style="color:${C.coralLight}">${Copy.levelNotPassed}</p>` : '';
-    const streak = isToday ? `<div class="streak">${eyebrow(Copy.streak)}<p class="trick yellow">${st[d]}</p></div>` : '';
-    return `<div class="row"><div>${eyebrow(Copy.difficulty(d))}<p class="trick">${esc(trick.name.toLowerCase())}</p>
-      <p class="meta">${esc(trick.recipeLine)}</p>${status}</div>${streak}</div>`;
-  }).join('');
-  return `<div class="screen">
-    <div class="topbar"><button class="icon" data-action="home" aria-label="${Copy.backHome}">${pixelIcon(PIXELS.back, C.text, 15, 21)}</button></div>
-    ${title(Copy.dailyTitle)}
-    <p class="body">${Copy.dailyBody}</p>
+  return `<div class="screen daily">
+    <div class="dailytop"><button class="icon" data-action="home" aria-label="${Copy.backHome}">${pixelIcon(PIXELS.back, C.text, 15, 21)}</button>${title(Copy.dailyTitle, 32)}</div>
     ${dayStrip(results)}
     ${dayLine()}
     ${dayCard()}
-    ${eyebrow(Copy.setLabel(S.day, isToday))}
-    <div class="list">${rows}</div>
     ${starsChart(results)}
+    ${a && !a.finished && !R.outOfLives(a) ? links([[S.day === S.today ? Copy.finishToday : Copy.finishThisSet, 'finishEarly']]) : ''}
     <div class="spacer"></div>
-    <p class="meta">${isToday && dayIsOver() ? Copy.doneForTodayNote : Copy.dailyFootnote}</p>
-    ${a && !a.finished && !R.outOfLives(a) ? links([[isToday ? Copy.finishToday : Copy.finishThisSet, 'finishEarly']]) : ''}
     <div class="test">${eyebrow(Copy.testEyebrow, C.coralLight)}${links([[Copy.recorderLink, null, '../recorder/'], [Copy.resetToday, 'resetToday'], [Copy.fillPast, 'fillPast'], [Copy.clearPast, 'clearPast']])}</div>
   </div>${S.calendar ? sheetCalendar(results) : ''}`;
 }
@@ -1329,14 +1311,14 @@ const DRAW = {
   // day's result face once it's done, asleep on the cushion for a day missed.
   dayArt: still(({ ctx, w, h }) => {
     const a = S.attempt;
-    drawCushion(ctx, w / 2, h - 30, w - 16);
+    drawCushion(ctx, w / 2, h - 14, w - 16);
     if (a?.finished) {
-      drawPhone(ctx, { cx: w / 2, cy: h - 44, s: 0.62, orientation: POSE.flat, camera: POSE.lookDown, face: dayFace(a) });
+      drawPhone(ctx, { cx: w / 2, cy: h - 26, s: 0.42, orientation: POSE.flat, camera: POSE.lookDown, face: dayFace(a) });
     } else if (!a && S.day !== S.today) {
-      drawPhone(ctx, { cx: w / 2, cy: h - 44, s: 0.62, orientation: POSE.flat, camera: POSE.lookDown, face: 'sleepy' });
+      drawPhone(ctx, { cx: w / 2, cy: h - 26, s: 0.42, orientation: POSE.flat, camera: POSE.lookDown, face: 'sleepy' });
     } else {
       const trick = S.set[2] ?? S.set[0];
-      drawPhone(ctx, { cx: w / 2, cy: h / 2 - 12, s: 0.55, orientation: recipePose(trick, 0.35), camera: POSE.lookDown, face: FLIGHT_FACE.air(0.5) });
+      drawPhone(ctx, { cx: w / 2, cy: h / 2 - 8, s: 0.38, orientation: recipePose(trick, 0.35), camera: POSE.lookDown, face: FLIGHT_FACE.air(0.5) });
     }
   }),
   // Hold still: the phone as it is now, live, and over it a dashed outline of

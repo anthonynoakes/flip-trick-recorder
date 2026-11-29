@@ -55,7 +55,7 @@ export const Copy = {
   levelNotPassed: 'Not passed', // DRAFT
 
   // daily three: days and history (WEB, after the Three Pins layout; all DRAFT)
-  seeMore: 'See more',
+  seeMore: 'More',
   dayStripA11y: 'Recent days',
   dayTileA11y: (name, n, state) => `${name}, Daily Three #${n}${state ? `, ${state}` : ''}`,
   dayState: { played: 'played', late: 'played late', open: 'not played', started: 'started', today: 'today' },
@@ -95,6 +95,13 @@ export const Copy = {
   chartAxis: 'Stars in a day',
   resultTitlePast: (weekdayName) => `${weekdayName.toLowerCase()}'s result`,
   resultEyebrowPast: (n, date) => `Daily Three #${n} · ${date}`,
+  streakShort: 'streak',
+  lateShort: 'late',
+  lateNoStreak: 'Late: no streak',
+  dayLevelShort: (i) => `${i} of 3`,
+  chartEmptyShort: 'Play a day to start it',
+  chartSummaryShort: (days, best) => `${days} ${plural(days, 'day', 'days')} · best ${best}`,
+  chartThisA11y: 'the picked day',
   lateSummary: (passed) => (passed === 3 ? 'All three passed, played late.' : passed === 0 ? 'None passed this time, played late.' : `${passed} of 3 passed, played late.`),
   lateStreakNote: 'Played late: streaks count only on the day itself.',
   backToDaily: 'Daily Three',

@@ -157,16 +157,16 @@ p.center { display: block; }
 .daystrip { position: relative; display: flex; gap: 8px; overflow-x: auto; margin: 0 -28px; padding: 4px 28px;
   scrollbar-width: none; scroll-snap-type: x proximity; }
 .daystrip::-webkit-scrollbar { display: none; }
-.daytile { flex: none; width: 60px; height: 82px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+.daytile { flex: none; width: 52px; height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
   border: 2px solid var(--divider); background: var(--card); scroll-snap-align: center; }
 .daytile .wd { font-size: 11px; font-weight: 700; letter-spacing: 1px; color: var(--text-2); }
-.daytile b { font: 700 24px var(--title); line-height: 1.1; }
-.daytile.more { width: 76px; border-style: dashed; border-color: var(--dim); background: none; gap: 6px; font-size: 12px; font-weight: 700; color: var(--text-2); }
+.daytile b { font: 700 20px var(--title); line-height: 1.1; }
+.daytile.more { width: 56px; border-style: dashed; border-color: var(--dim); background: none; gap: 6px; font-size: 12px; font-weight: 700; color: var(--text-2); }
 .daytile.selected { border-color: var(--cyan); }
 .daytile.today { background: var(--yellow); border-color: var(--yellow); color: var(--ground); }
 .daytile.today .wd { color: var(--ground); }
 .daytile.today.selected { box-shadow: inset 0 0 0 2px var(--ground); }
-.mark { display: block; width: 8px; height: 8px; margin-top: 4px; }
+.mark { display: block; width: 8px; height: 8px; margin-top: 3px; }
 .played .mark { background: var(--cyan); }
 .late .mark { border: 2px solid var(--cyan); }
 .started .mark { width: 10px; height: 3px; margin-top: 7px; background: var(--text-2); }
@@ -179,18 +179,18 @@ p.center { display: block; }
 .dayline span { font-size: 14px; color: var(--text-2); white-space: nowrap; }
 .dayline i { flex: 1; height: 2px; background: var(--divider); min-width: 12px; }
 
-.daycard { gap: 12px; }
+.daycard { gap: 10px; padding: 14px 16px 16px; }
 .dayhead { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
 .dayhead > div { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.dayhead canvas { flex: none; margin: -6px -8px -8px 0; }
+.dayhead canvas { flex: none; margin: -4px -6px -6px 0; }
 .marks { display: flex; gap: 12px; align-items: center; }
 .latetag { color: var(--coral-light); }
-.go { align-self: flex-start; display: inline-flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 20px;
-  background: var(--yellow); color: var(--ground); font: 700 20px var(--title); }
+.go { flex: none; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 18px;
+  background: var(--yellow); color: var(--ground); font: 700 18px var(--title); }
 .go:active { opacity: 0.75; }
 
-.chart { gap: 10px; }
-.bars { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; height: 128px; }
+.chart { gap: 8px; padding: 14px 16px; }
+.bars { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; height: 84px; }
 .bars .col { display: flex; flex-direction: column; min-height: 0; }
 .bars .b { position: relative; flex: 1; min-height: 0; margin-top: 18px; }
 .bars .b em { position: absolute; left: -4px; right: -4px; font: normal 700 12px var(--mono); text-align: center; }
@@ -221,3 +221,18 @@ p.center { display: block; }
 .callegend .k.played { background: var(--cyan); }
 .callegend .k.late { border: 2px solid var(--cyan); }
 .callegend .k.today { background: var(--yellow); }
+
+/* the Daily screen, condensed to one phone screen */
+.screen.daily { gap: 12px; }
+.dailytop { display: flex; align-items: center; gap: 2px; margin: -8px -14px -4px; }
+.dailytop .title { margin: 0; }
+.dayline { margin-top: 0; }
+.setrows { border-top: 2px solid var(--divider); }
+.setrow { display: grid; grid-template-columns: 60px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 2px solid var(--divider); }
+.setrow .name { font: 700 18px var(--title); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.setrow .right { display: inline-flex; align-items: center; gap: 6px; }
+.setrow .yellow { color: var(--yellow); font: 700 18px var(--title); }
+.dayfoot { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.dayfoot .status { display: inline-flex; align-items: center; gap: 8px; text-align: right; }
+.screen.daily > .links { margin-top: -4px; }
+.test .links { row-gap: 0; column-gap: 20px; }
