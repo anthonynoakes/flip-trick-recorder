@@ -261,3 +261,30 @@ p.center { display: block; }
 .steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
 .step { display: flex; align-items: center; gap: 14px; font-size: 15px; }
 .stepicon { width: 40px; height: 40px; flex: none; display: inline-flex; align-items: center; justify-content: center; border: 2px solid var(--divider); }
+
+/* Loading screen: the phone's flip plays over the game while it loads */
+.splash { position: fixed; inset: 0; z-index: 40; background: var(--ground); display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 14px;
+  padding: calc(env(safe-area-inset-top) + 24px) 28px calc(env(safe-area-inset-bottom) + 24px);
+  transition: opacity 0.35s ease; }
+.splash.gone { opacity: 0; pointer-events: none; }
+.splash canvas { width: min(320px, 84vw); height: auto; aspect-ratio: 320 / 310; }
+.splashnote { display: none; max-width: 330px; text-align: center; opacity: 0; transition: opacity 0.6s ease; }
+.splash.held .splashnote { display: block; min-height: 8.5em; }
+.splashnote.show { opacity: 1; }
+.splashnote b { display: block; font: 700 24px/1.15 var(--title); margin: 6px 0 8px; }
+.splashnote span { color: var(--text-2); font-size: 14px; }
+
+/* Portrait only: a phone held sideways sees this cover instead */
+.turn { display: none; position: fixed; inset: 0; z-index: 60; background: var(--ground); flex-direction: column;
+  align-items: center; justify-content: center; gap: 12px; text-align: center;
+  padding: 20px calc(env(safe-area-inset-right) + 36px) 20px calc(env(safe-area-inset-left) + 36px); }
+.turnphone { width: 48px; height: 88px; animation: turnphone 2.6s ease-in-out infinite; }
+@keyframes turnphone { 0%, 25% { transform: rotate(-90deg); } 60%, 100% { transform: rotate(0deg); } }
+.turntitle { font: 700 26px/1.1 var(--title); margin-top: 10px; }
+.turnbody { color: var(--text-2); font-size: 14px; max-width: 440px; }
+@media (orientation: landscape) {
+  html.phone .turn { display: flex; }
+  html.phone body { overflow: hidden; }
+}
+@media (prefers-reduced-motion: reduce) { .turnphone { animation: none; } }

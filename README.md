@@ -7,6 +7,8 @@ Static pages for Safari on iPhone, published with GitHub Pages: https://anthonyn
 
 These pages are built output. The source is the main Flip Trick project's `web/` folder: one shared TypeScript core and game model (the same code the iPhone app will run through JavaScriptCore), checked against the core's fixtures, with thin web screens over it. Change it there, build, and copy `web/dist` here.
 
+The game is for phones, in portrait. Every device sees the loading screen (the phone flips, lands, and topples over); computers and tablets then stay on it with a note that Flip Trick needs a phone. A phone held sideways is asked to turn upright.
+
 In Settings, **Install as app** puts the game on the Home Screen, as Three Pins does: Chrome opens its own prompt, Safari on iPhone shows the steps. The installed app opens full screen and keeps its own progress.
 
 Both pages show where calibration stands (gravity's sign and the rotation axis order, learned from the phone) and recalibrate when you shake the phone.
