@@ -21,7 +21,7 @@
     }
   },
   "sensing": {
-    "note": "One profile per platform. ios is Core Motion at 100 Hz. web is Safari's devicemotion at about 60 Hz: its values are copies of ios until the web sensor spike measures real recordings.",
+    "note": "One profile per platform. ios is Core Motion at 100 Hz. web is Safari's devicemotion at about 60 Hz: a copy of ios except where real web recordings have measured it. softCatchMaxPeakG is 16 g on the web since 29 November: 16 real hops caught in the hand jolted 1.7 to 13.9 g at the catch, so 5 g read 14 of them as hard catches. The synthetic hard catches reach 20 g and more. Real drops are still to be recorded.",
     "ios": {
       "sampleRateHz": 100,
       "steadyMaxUserAccelG": 0.05,
@@ -54,7 +54,7 @@
       "freeFallConfirmSeconds": 0.05,
       "contactThresholdG": 0.7,
       "contactConfirmSamples": 2,
-      "softCatchMaxPeakG": 5.0,
+      "softCatchMaxPeakG": 16.0,
       "impactWindowSeconds": 0.15,
       "settleMaxRotationRate": 0.8,
       "settleMaxUserAccelG": 0.2,
