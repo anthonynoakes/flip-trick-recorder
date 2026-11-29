@@ -185,21 +185,17 @@ const A = {
     S.screen = 'settings';
     render();
   },
+  /** Home on today. (Daily Three lives on Home now.) */
   openDaily() {
     selectDay(S.today);
     S.calendar = null;
-    S.screen = 'daily';
-    render();
-  },
-  /** Back to the Daily screen on the day already picked. */
-  toDaily() {
-    S.screen = 'daily';
+    S.screen = 'home';
     render();
   },
   pickDay({ day }) {
     selectDay(Number(day));
     S.calendar = null;
-    S.screen = 'daily';
+    S.screen = 'home';
     render();
   },
   openCalendar() {
@@ -333,7 +329,7 @@ const A = {
     stopMotion();
     S.showFlipAgain = false;
     if (isJourney()) return A.toStage();
-    S.screen = 'daily';
+    S.screen = 'home';
     render();
   },
   goAgain() {
@@ -674,11 +670,6 @@ function dayStrip(results) {
   return `<div class="daystrip" id="daystrip" role="group" aria-label="${Copy.dayStripA11y}">${tiles}</div>`;
 }
 
-function dayLine() {
-  const isToday = S.day === S.today;
-  return `<div class="dayline"><b>${esc(isToday ? Copy.todayLabel : Copy.pastLabel(S.day))}</b><span>${esc(longDate(S.day))}</span><i></i></div>`;
-}
-
 /** The selected day's card: the day, its three tricks and how each went, and the one button that plays it. */
 function dayCard() {
   const a = S.attempt;
@@ -701,7 +692,7 @@ function dayCard() {
   else if (isToday) status = hearts(data.dailyThree.lives, data.dailyThree.lives);
   else status = `<span class="meta">${Copy.lateNoStreak}</span>`;
   return `<div class="card daycard">
-    <div class="dayhead"><div>${eyebrow(Copy.dailyLabel(S.day))}<p class="cardtitle">${esc(Copy.daySetTitle(isToday, weekday(S.day)))}</p></div>${canvas('dayArt', 64, ' aria-hidden="true"', 76)}</div>
+    <div class="dayhead"><div>${eyebrow(Copy.dayEyebrow(S.day, isToday ? Copy.todayLabel : dateOf(S.day).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })))}<p class="cardtitle">${esc(Copy.daySetTitle(isToday, weekday(S.day)))}</p></div>${canvas('dayArt', 64, ' aria-hidden="true"', 76)}</div>
     <div class="setrows">${rows}</div>
     <div class="dayfoot"><button class="go" data-action="start">${esc(label)}${pixelIcon(PIXELS.chevronRight, C.ground, 8, 12)}</button><span class="status">${status}</span></div>
   </div>`;
@@ -760,22 +751,8 @@ function sheetCalendar(results) {
     <p class="streakline">${esc(Copy.streakLine(displayedStreaks(), todayDone))}</p>
     <div class="calgrid">${Copy.weekdays.map((w) => `<span class="wd">${w}</span>`).join('')}${cells}</div>
     <div class="legend callegend"><span><i class="k played"></i>${Copy.legendPlayed}</span><span><i class="k late"></i>${Copy.legendLate}</span><span><i class="k today"></i>${Copy.legendToday}</span></div>
-  </div>`;
-}
-
-function screenDaily() {
-  const results = dayResults();
-  const a = S.attempt;
-  return `<div class="screen daily">
-    <div class="dailytop"><button class="icon" data-action="home" aria-label="${Copy.backHome}">${pixelIcon(PIXELS.back, C.text, 15, 21)}</button>${title(Copy.dailyTitle, 32)}</div>
-    ${dayStrip(results)}
-    ${dayLine()}
-    ${dayCard()}
     ${starsChart(results)}
-    ${a && !a.finished && !R.outOfLives(a) ? links([[S.day === S.today ? Copy.finishToday : Copy.finishThisSet, 'finishEarly']]) : ''}
-    <div class="spacer"></div>
-    <div class="test">${eyebrow(Copy.testEyebrow, C.coralLight)}${links([[Copy.recorderLink, null, '../recorder/'], [Copy.resetToday, 'resetToday'], [Copy.fillPast, 'fillPast'], [Copy.clearPast, 'clearPast']])}</div>
-  </div>${S.calendar ? sheetCalendar(results) : ''}`;
+  </div>`;
 }
 
 function screenSafePlay() {
@@ -826,24 +803,20 @@ function screenHome() {
   const cleared = J.clearedCount(S.progress, j.id);
   const n = STAGES().length;
   const done = J.isJourneyCleared(S.progress, data, j.id);
-  const st = displayedStreaks();
-  return `<div class="screen">
-    <div class="topbar end"><button class="icon" data-action="settings" aria-label="${Copy.settingsA11y}">${pixelIcon(PIXELS.sliders, C.text, 24, 27)}</button></div>
-    ${title(Copy.homeTitle)}
-    <button class="card tap" data-action="openJourneys">
-      ${eyebrow(Copy.journeysLabel)}
-      <p class="cardtitle">${esc(j.name.toLowerCase())}</p>
-      <div class="split">${stageBlocks(j.id)}<span class="meta" aria-label="${Copy.journeyProgressA11y(cleared, n)}">${done ? Copy.journeyAllCleared : Copy.journeyProgress(cleared + 1, n)}</span></div>
-    </button>
-    <button class="card tap" data-action="openDaily">
-      ${eyebrow(Copy.dailyLabel(S.today))}
-      <p class="cardtitle">${Copy.dailyName}</p>
-      <p class="body">${Copy.dailyBody}</p>
-      <p class="meta">${Copy.homeStreaks(st)}</p>
+  const results = dayResults();
+  const a = S.attempt;
+  return `<div class="screen home">
+    <div class="hometop">${title(Copy.homeTitle, 34)}<button class="icon" data-action="settings" aria-label="${Copy.settingsA11y}">${pixelIcon(PIXELS.sliders, C.text, 24, 27)}</button></div>
+    ${dayStrip(results)}
+    ${dayCard()}
+    ${a && !a.finished && !R.outOfLives(a) ? links([[S.day === S.today ? Copy.finishToday : Copy.finishThisSet, 'finishEarly']]) : ''}
+    <button class="card tap journeycard" data-action="openJourneys">
+      <div class="split">${eyebrow(Copy.journeysLabel)}<span class="meta" aria-label="${Copy.journeyProgressA11y(cleared, n)}">${done ? Copy.journeyAllCleared : Copy.journeyProgress(cleared + 1, n)}</span></div>
+      <div class="split"><p class="cardtitle">${esc(j.name.toLowerCase())}</p>${stageBlocks(j.id)}</div>
     </button>
     <div class="spacer"></div>
-    <div class="test">${eyebrow(Copy.testEyebrow, C.coralLight)}${links([[Copy.recorderLink, null, '../recorder/'], [Copy.resetJourneys, 'resetJourneys']])}</div>
-  </div>`;
+    <div class="test">${eyebrow(Copy.testEyebrow, C.coralLight)}${links([[Copy.recorderLink, null, '../recorder/'], [Copy.resetToday, 'resetToday'], [Copy.resetJourneys, 'resetJourneys'], [Copy.fillPast, 'fillPast'], [Copy.clearPast, 'clearPast']])}</div>
+  </div>${S.calendar ? sheetCalendar(results) : ''}`;
 }
 
 function screenJourneys() {
@@ -1278,7 +1251,7 @@ function screenDailyResult() {
     ${S.shareNote ? `<p class="meta">${esc(S.shareNote)}</p>` : ''}
     <div class="spacer"></div>
     ${primary(Copy.share, 'share')}
-    ${links([[Copy.backToDaily, 'toDaily'], [Copy.home, 'home']])}
+    ${links([[Copy.home, 'home']])}
   </div>`;
 }
 
@@ -1399,7 +1372,7 @@ const root = document.getElementById('app');
 let shown = '';
 function render() {
   const screens = {
-    home: screenHome, daily: screenDaily, safePlay: screenSafePlay, settings: screenSettings, level: screenLevel, dailyResult: screenDailyResult,
+    home: screenHome, daily: screenHome, safePlay: screenSafePlay, settings: screenSettings, level: screenLevel, dailyResult: screenDailyResult,
     journeys: screenJourneys, journeyMap: screenJourneyMap, stage: screenStage, stageCleared: screenStageCleared,
     outOfLives: screenOutOfLives, journeyCleared: screenJourneyCleared,
   };

@@ -236,3 +236,12 @@ p.center { display: block; }
 .dayfoot .status { display: inline-flex; align-items: center; gap: 8px; text-align: right; }
 .screen.daily > .links { margin-top: -4px; }
 .test .links { row-gap: 0; column-gap: 20px; }
+
+/* Home: Daily Three on top, the journey below */
+.screen.home { gap: 12px; }
+.hometop { display: flex; align-items: center; justify-content: space-between; margin: -6px -14px -2px 0; }
+.hometop .title { margin: 0; }
+.journeycard { gap: 6px; padding: 14px 16px; }
+.journeycard .cardtitle { font-size: 22px; }
+.screen.home > .links { margin-top: -6px; }
+.sheet .chart { background: none; padding: 12px 0 0; border-top: 2px solid var(--divider); }

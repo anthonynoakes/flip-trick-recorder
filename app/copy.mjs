@@ -60,6 +60,7 @@ export const Copy = {
   dayTileA11y: (name, n, state) => `${name}, Daily Three #${n}${state ? `, ${state}` : ''}`,
   dayState: { played: 'played', late: 'played late', open: 'not played', started: 'started', today: 'today' },
   todayLabel: 'Today',
+  dayEyebrow: (n, when) => `Daily Three #${n} · ${when}`,
   pastLabel: (n) => `#${n}`,
   daySetTitle: (isToday, weekdayName) => (isToday ? "today's set" : `${weekdayName.toLowerCase()}'s set`),
   daySub: '3 tricks · 3 lives · the same for everyone',
