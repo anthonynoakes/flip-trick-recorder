@@ -17,6 +17,10 @@
 //   first one not yet passed.
 // - With every level passed but the stage total short, the player re-flips
 //   levels to raise it, while lives last.
+// - Any cleared stage can be replayed from the beginning, with fresh lives.
+//   A replay never changes which stages are cleared.
+// - Each stage keeps one score, its best clear: the most stars, then, on equal
+//   stars, the most lives left.
 import { apply, reflip, canReflip } from './rules.mjs';
 
 export const stagesOf = (data) => data.journeys.stages;
@@ -35,7 +39,16 @@ export function stageTricks(data, journey, stageIndex) {
 export function newProgress() {
   return { journeys: {} };
 }
-const journeyProgress = (p, id) => p.journeys[id] ?? { cleared: 0, stars: [] };
+const sum = (xs) => xs.reduce((a, b) => a + b, 0);
+/** A journey's progress. Progress saved before bests were kept had per-level stars only: those become bests with lives unknown. */
+function journeyProgress(p, id) {
+  const j = p.journeys[id] ?? { cleared: 0, best: [] };
+  if (!j.best) {
+    j.best = (j.stars ?? []).map((levels) => (levels ? { stars: sum(levels), lives: null, levels } : null));
+    delete j.stars;
+  }
+  return j;
+}
 
 /** Stages cleared in a journey, 0 to 5. Stages clear in order. */
 export const clearedCount = (p, journeyId) => journeyProgress(p, journeyId).cleared;
@@ -51,16 +64,30 @@ export function currentJourney(p, data) {
   const list = journeysOf(data);
   return list.find((j) => isJourneyOpen(p, data, j.id) && !isJourneyCleared(p, data, j.id)) ?? list[list.length - 1];
 }
-/** Stars banked for a cleared stage, or null. */
-export const stageStars = (p, journeyId, stageIndex) => journeyProgress(p, journeyId).stars[stageIndex] ?? null;
+/** A stage's best clear, { stars, lives, levels }, or null before it is cleared. lives is null when not known. */
+export const stageBest = (p, journeyId, stageIndex) => journeyProgress(structuredClone(p), journeyId).best[stageIndex] ?? null;
+/** The per-level stars of a stage's best clear, or null. */
+export const stageStars = (p, journeyId, stageIndex) => stageBest(p, journeyId, stageIndex)?.levels ?? null;
 
-/** Records a cleared stage. Only the next stage in order can be cleared. */
-export function recordClear(p, journeyId, stageIndex, stars) {
+/** Whether a clear beats a best: more stars, or equal stars and more lives left. Anything beats no best. */
+export function isBetter(run, best) {
+  if (!best) return true;
+  if (run.stars !== best.stars) return run.stars > best.stars;
+  return (run.lives ?? -1) > (best.lives ?? -1);
+}
+
+/**
+ * Records a stage cleared with these per-level stars and lives left. The next
+ * stage in order becomes cleared; a cleared stage, replayed, only updates its
+ * best. A stage ahead of the next can't be cleared.
+ */
+export function recordClear(p, journeyId, stageIndex, levelStars, livesLeft = null) {
   const q = structuredClone(p);
   const j = journeyProgress(q, journeyId);
-  if (stageIndex === j.cleared) {
-    j.cleared += 1;
-    j.stars[stageIndex] = stars;
+  if (stageIndex <= j.cleared) {
+    if (stageIndex === j.cleared) j.cleared += 1;
+    const run = { stars: sum(levelStars), lives: livesLeft, levels: [...levelStars] };
+    if (isBetter(run, j.best[stageIndex])) j.best[stageIndex] = run;
   }
   q.journeys[journeyId] = j;
   return q;

@@ -232,7 +232,7 @@ p.center { display: block; }
 .setrow .name { font: 700 18px var(--title); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .setrow .right { display: inline-flex; align-items: center; gap: 6px; }
 .setrow .yellow { color: var(--yellow); font: 700 18px var(--title); }
-.dayfoot { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.dayfoot { display: flex; align-items: center; justify-content: space-between; gap: 10px 12px; flex-wrap: wrap; }
 .dayfoot .status { display: inline-flex; align-items: center; gap: 8px; text-align: right; }
 .screen.daily > .links { margin-top: -4px; }
 .test .links { row-gap: 0; column-gap: 20px; }
@@ -245,3 +245,11 @@ p.center { display: block; }
 .journeycard .cardtitle { font-size: 22px; }
 .screen.home > .links { margin-top: -6px; }
 .sheet .chart { background: none; padding: 12px 0 0; border-top: 2px solid var(--divider); }
+
+/* journey bests: stars first, then lives left */
+.best { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; white-space: nowrap; }
+.best b { font-size: 13px; margin-right: 4px; }
+.bestcol { display: flex; flex-direction: column; align-items: flex-end; gap: 0; flex: none; }
+.bestcol .link { min-height: 36px; }
+.measure .yellow { color: var(--yellow); }
+.go.ghost { background: none; color: var(--text); border: 2px solid var(--text-2); padding: 0 14px; }
