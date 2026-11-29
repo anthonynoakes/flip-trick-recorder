@@ -148,8 +148,11 @@ p.center { display: block; }
 .levelrow .link { margin-top: 8px; }
 
 /* Calibration: a square that reads at a glance, then the words. */
-.calib { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 13px; color: var(--text-2); margin: -4px 0 0; }
-.calib i { width: 10px; height: 10px; flex: none; background: var(--yellow); }
+.calib { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 13px; color: var(--text-2); margin: -4px 0 0; transition: color 0.3s ease; }
+.calib i { width: 10px; height: 10px; flex: none; background: var(--yellow); transition: background-color 0.3s ease; }
+/* Yellow while it calibrates, blue once it has */
+.calib.calibrating { color: var(--yellow); }
+.calib.ok { color: var(--cyan); }
 .calib.ok i { background: var(--cyan); }
 .calib.check { color: var(--coral-light); }
 .calib.check i { background: var(--coral); }

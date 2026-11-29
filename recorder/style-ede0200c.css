@@ -70,6 +70,8 @@ li .actions { display: flex; gap: 20px; }
 li .tag { color: var(--cyan); }
 .calib { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-2); margin: 0 0 8px; }
 .calib i { width: 10px; height: 10px; flex: none; background: var(--yellow); }
+.calib.calibrating { color: var(--yellow); }
+.calib.ok { color: var(--cyan); }
 .calib.ok i { background: var(--cyan); }
 .calib.check { color: var(--coral-light); }
 .calib.check i { background: var(--coral); }
