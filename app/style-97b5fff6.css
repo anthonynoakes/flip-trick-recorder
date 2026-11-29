@@ -259,7 +259,7 @@ p.center { display: block; }
 .hometop .title { margin: 0; }
 .journeycard { gap: 6px; padding: 14px 16px; }
 .journeycard .cardtitle { font-size: 22px; }
-.screen.home > .links { margin-top: -6px; }
+.screen.home .scroll > .links { margin-top: -6px; }
 .sheet .chart { background: none; padding: 12px 0 0; border-top: 2px solid var(--divider); }
 
 /* journey bests: stars first, then lives left */
@@ -310,4 +310,18 @@ p.center { display: block; }
 .flight[hidden] { display: none; }
 .flight canvas { display: block; width: 100%; height: 100%; }
 .flight.leaving { opacity: 0; }
+
+/* Home and Journeys keep their heading in place; only what is under it scrolls.
+   The page itself doesn't scroll or bounce, so the heading never moves. */
+html:has(.screen.pinned), html:has(.screen.pinned) body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+.screen.pinned { height: 100dvh; min-height: 0; padding: 0; gap: 0; }
+.pinhead { flex: none; display: flex; flex-direction: column; gap: 16px; background: var(--ground);
+  padding: calc(env(safe-area-inset-top) + 16px) 28px 12px; border-bottom: 2px solid transparent; transition: border-color 0.15s; }
+.pinhead.scrolled { border-bottom-color: var(--divider); }
+.pinned > .scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  display: flex; flex-direction: column; gap: 16px; padding: 4px 28px calc(env(safe-area-inset-bottom) + 12px); }
+/* Items keep their own height when the contents run long; the area scrolls instead. */
+.pinned > .scroll > * { flex-shrink: 0; }
+.screen.home .pinhead { padding-bottom: 8px; }
+.screen.home .scroll { gap: 12px; }
 
