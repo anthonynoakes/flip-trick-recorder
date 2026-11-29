@@ -21,7 +21,7 @@
     }
   },
   "sensing": {
-    "note": "One profile per platform. ios is Core Motion at 100 Hz. web is Safari's devicemotion at about 60 Hz: a copy of ios except where real web recordings have measured it. softCatchMaxPeakG is 16 g on the web since 29 November: 16 real hops caught in the hand jolted 1.7 to 13.9 g at the catch, so 5 g read 14 of them as hard catches. The synthetic hard catches reach 20 g and more. Real drops are still to be recorded.",
+    "note": "One profile per platform. ios is Core Motion at 100 Hz. web is Safari's devicemotion at about 60 Hz: a copy of ios except where real web recordings have measured it. softCatchMaxPeakG is 16 g on the web since 29 November: 16 real hops caught in the hand jolted 1.7 to 13.9 g at the catch, so 5 g read 14 of them as hard catches. The synthetic hard catches reach 20 g and more. Hold still is looser on the web since 29 November too: a phone resting in a hand moved under 0.10 g and turned under 0.5 rad/s on 90% of readings, where 0.05 g and 0.25 rad/s passed 61%. Real drops are still to be recorded.",
     "ios": {
       "sampleRateHz": 100,
       "steadyMaxUserAccelG": 0.05,
@@ -44,8 +44,8 @@
     },
     "web": {
       "sampleRateHz": 60,
-      "steadyMaxUserAccelG": 0.05,
-      "steadyMaxRotationRate": 0.25,
+      "steadyMaxUserAccelG": 0.1,
+      "steadyMaxRotationRate": 0.5,
       "flatMinGravity": 0.85,
       "steadyFillSeconds": 1.0,
       "launchWindowSeconds": 0.8,

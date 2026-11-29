@@ -302,3 +302,12 @@ p.center { display: block; }
   html.phone body { overflow: hidden; }
 }
 @media (prefers-reduced-motion: reduce) { .turnphone { animation: none; } }
+
+/* The phone's face, full screen, while it is in the air and just after the
+   catch. Above everything, the turn-upright cover included: a flip can swing
+   the page sideways mid-air. It takes every tap until it fades. */
+.flight { position: fixed; inset: 0; z-index: 70; background: var(--ink); touch-action: none; transition: opacity 0.2s ease-out; }
+.flight[hidden] { display: none; }
+.flight canvas { display: block; width: 100%; height: 100%; }
+.flight.leaving { opacity: 0; }
+
