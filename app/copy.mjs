@@ -54,6 +54,53 @@ export const Copy = {
   levelPassed: 'Passed · stars banked',
   levelNotPassed: 'Not passed', // DRAFT
 
+  // daily three: days and history (WEB, after the Three Pins layout; all DRAFT)
+  seeMore: 'See more',
+  dayStripA11y: 'Recent days',
+  dayTileA11y: (name, n, state) => `${name}, Daily Three #${n}${state ? `, ${state}` : ''}`,
+  dayState: { played: 'played', late: 'played late', open: 'not played', started: 'started', today: 'today' },
+  todayLabel: 'Today',
+  pastLabel: (n) => `#${n}`,
+  daySetTitle: (isToday, weekdayName) => (isToday ? "today's set" : `${weekdayName.toLowerCase()}'s set`),
+  daySub: '3 tricks · 3 lives · the same for everyone',
+  dayLevel: (i) => `Level ${i} of 3`,
+  playDay: 'Play',
+  continueDay: 'Continue',
+  seeDayResult: 'See result',
+  playLate: 'Play it late',
+  finishThisSet: 'Finish this set',
+  missedNote: 'Not played on the day. You can still play it once; streaks count only on the day itself.',
+  lateTag: 'Played late',
+  setLabel: (n, isToday) => (isToday ? `Daily Three #${n} · today's set, in this order` : `Daily Three #${n} · in this order`),
+  calendarTitle: 'daily calendar',
+  calendarA11y: 'Daily calendar',
+  closeA11y: 'Close',
+  prevMonth: 'Previous month',
+  nextMonth: 'Next month',
+  weekdays: ['S', 'M', 'T', 'W', 'T', 'F', 'S'],
+  streakLine: (st, todayDone) => {
+    const any = st.easy + st.medium + st.hard > 0;
+    if (!any) return todayDone ? 'No streaks yet. A new set opens at midnight.' : 'No streak yet. Play today to start one.';
+    const list = `Streaks: easy ${st.easy} · med ${st.medium} · hard ${st.hard}`;
+    return todayDone ? list : `${list}. Play today to keep them.`;
+  },
+  legendPlayed: 'Played',
+  legendLate: 'Played late',
+  legendToday: 'Today',
+  chartLabel: 'Your stars, by day',
+  chartEmpty: 'Play a day and your stars start a chart here.',
+  chartBar: (stars, days) => `${stars} ${plural(stars, 'star', 'stars')}: ${days} ${plural(days, 'day', 'days')}`,
+  chartSummary: (days, late, best) => `${days} ${plural(days, 'day', 'days')} played${late ? ` · ${late} late` : ''} · best ${best}/9`,
+  chartThisDay: (name, stars) => `${name}: ${stars} ${plural(stars, 'star', 'stars')}`,
+  chartAxis: 'Stars in a day',
+  resultTitlePast: (weekdayName) => `${weekdayName.toLowerCase()}'s result`,
+  resultEyebrowPast: (n, date) => `Daily Three #${n} · ${date}`,
+  lateSummary: (passed) => (passed === 3 ? 'All three passed, played late.' : passed === 0 ? 'None passed this time, played late.' : `${passed} of 3 passed, played late.`),
+  lateStreakNote: 'Played late: streaks count only on the day itself.',
+  backToDaily: 'Daily Three',
+  fillPast: 'Fill past days', // WEB test
+  clearPast: 'Clear past days', // WEB test
+
   // daily result
   resultEyebrow: 'Done for today',
   resultTitle: "today's result",

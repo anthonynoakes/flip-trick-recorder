@@ -43,8 +43,10 @@ const store = {
 
 const S = {
   today: 0,
+  day: null, // the day on the Daily screen and in play: today, or a past day
   set: [],
   attempt: null,
+  calendar: null, // the open calendar's month, { y, m } with m from 0, or null
   streaks: store.get('streaks', R.newStreaks()),
   summary: null,
   // home, daily, dailyResult, journeys, journeyMap, stage, stageCleared, outOfLives, journeyCleared, level, settings, safePlay
@@ -69,22 +71,64 @@ const S = {
   settingsNote: '',
 };
 
+// Every day's attempt, by day number, finished or not: the history the Daily
+// screen and its calendar show. A day can be played after it has passed, once;
+// that attempt is marked late, and only a day finished on the day itself
+// changes the streaks.
+const attempts = (() => {
+  const all = store.get('attempts', {});
+  const old = store.get('attempt', null); // before history was kept: today's only
+  if (old && !all[old.dayNumber]) all[old.dayNumber] = old;
+  if (old) {
+    store.set('attempts', all);
+    store.set('attempt', null);
+  }
+  return all;
+})();
+
+/** The calendar date of a day number, at local midnight. */
+function dateOf(day) {
+  const [y, m, d] = data.dailyThree.epoch.split('-').map(Number);
+  return new Date(y, m - 1, d + day - 1);
+}
+const dayOf = (y, m, d) => R.dayNumber(y, m + 1, d, data.dailyThree.epoch);
+const weekday = (day, style = 'long') => dateOf(day).toLocaleDateString('en-US', { weekday: style });
+const longDate = (day) => dateOf(day).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+
+/** A finished day's share summary. A late day's card has no streaks: they count on the day only. */
+function summaryFor(a) {
+  if (a.late) {
+    const s = R.summaryOf(a.dayNumber, a.levels, R.newStreaks());
+    const lines = s.shareText.split('\n');
+    return { ...s, late: true, summaryLine: Copy.lateSummary(R.levelsPassed(a.levels)), shareText: [`${lines[0]} · ${Copy.lateTag.toLowerCase()}`, lines[1], lines[2]].join('\n') };
+  }
+  return R.summaryOf(a.dayNumber, a.levels, a.streaksAfter ?? S.streaks);
+}
+
+function selectDay(day) {
+  S.day = Math.max(1, Math.min(S.today, day));
+  S.set = R.dailySet(data, S.day);
+  S.attempt = attempts[S.day] ?? null;
+  S.summary = S.attempt?.finished ? summaryFor(S.attempt) : null;
+}
 function loadDay() {
   S.today = R.todayNumber(data.dailyThree.epoch);
-  S.set = R.dailySet(data, S.today);
-  const saved = store.get('attempt', null);
-  if (saved && saved.dayNumber === S.today) {
-    S.attempt = saved;
-    S.summary = saved.finished ? R.summaryOf(saved.dayNumber, saved.levels, S.streaks) : null;
-  } else {
-    S.attempt = null;
-    S.summary = null;
-  }
+  selectDay(S.today);
 }
 const save = () => {
-  store.set('attempt', S.attempt);
+  if (S.attempt) attempts[S.attempt.dayNumber] = S.attempt;
+  else delete attempts[S.day];
+  store.set('attempts', attempts);
   store.set('streaks', S.streaks);
 };
+/** Days finished, and how: { day: { stars, passed, late } }. */
+function dayResults() {
+  const out = {};
+  for (const a of Object.values(attempts)) {
+    if (a.finished) out[a.dayNumber] = { stars: R.starsBanked(a.levels), passed: R.levelsPassed(a.levels), late: !!a.late };
+  }
+  return out;
+}
 const saveJourneys = () => {
   store.set('journeys', S.progress);
   store.set('stage', S.stage);
@@ -117,6 +161,20 @@ const stageOver = () => isJourney() && !!S.stage && (S.stage.finished || S.stage
 /** The loop can't go on: the day is over, or the stage is. */
 const loopOver = () => (isJourney() ? stageOver() : dayIsOver());
 const displayedStreaks = () => R.currentStreaks(S.streaks, S.today);
+/** Test tools only: the streaks again from every day finished on the day, in order. */
+function rebuildStreaks() {
+  let s = R.newStreaks();
+  let beforeToday = null;
+  for (const d of Object.keys(attempts).map(Number).sort((x, y) => x - y)) {
+    const a = attempts[d];
+    if (!a.finished || a.late) continue;
+    if (d === S.today) beforeToday = s;
+    s = R.finish({ ...a, finished: false }, s).streaks;
+    a.streaksAfter = s;
+  }
+  store.set('streaksBeforeToday', beforeToday ?? s);
+  S.streaks = s;
+}
 
 // ---- actions (AppModel) ----
 const A = {
@@ -128,7 +186,68 @@ const A = {
     render();
   },
   openDaily() {
+    selectDay(S.today);
+    S.calendar = null;
     S.screen = 'daily';
+    render();
+  },
+  /** Back to the Daily screen on the day already picked. */
+  toDaily() {
+    S.screen = 'daily';
+    render();
+  },
+  pickDay({ day }) {
+    selectDay(Number(day));
+    S.calendar = null;
+    S.screen = 'daily';
+    render();
+  },
+  openCalendar() {
+    const d = dateOf(S.day ?? S.today);
+    S.calendar = { y: d.getFullYear(), m: d.getMonth() };
+    render();
+  },
+  closeCalendar() {
+    S.calendar = null;
+    render();
+  },
+  calPrev() {
+    const { y, m } = S.calendar;
+    S.calendar = m === 0 ? { y: y - 1, m: 11 } : { y, m: m - 1 };
+    render();
+  },
+  calNext() {
+    const { y, m } = S.calendar;
+    S.calendar = m === 11 ? { y: y + 1, m: 0 } : { y, m: m + 1 };
+    render();
+  },
+  // Test: five weeks of made-up history (some days missed, some played late), streaks rebuilt from it.
+  fillPast() {
+    for (let d = Math.max(1, S.today - 35); d < S.today; d++) {
+      if (attempts[d]) continue;
+      const roll = Math.random();
+      if (roll < 0.15) continue; // a missed day
+      const a = R.newAttempt(d, data.dailyThree.lives);
+      a.levels = [0.92, 0.75, 0.5].map((p) => {
+        const passed = Math.random() < p;
+        return { passed, stars: passed ? 1 + Math.floor(Math.random() * 3) : 0, hasCleanResult: passed };
+      });
+      a.currentIndex = 2;
+      a.lives = Math.max(0, a.lives - a.levels.filter((l) => !l.passed).length);
+      a.finished = true;
+      a.late = roll < 0.25;
+      attempts[d] = a;
+    }
+    rebuildStreaks();
+    selectDay(S.day ?? S.today);
+    save();
+    render();
+  },
+  clearPast() {
+    for (const d of Object.keys(attempts)) if (Number(d) < S.today) delete attempts[d];
+    rebuildStreaks();
+    selectDay(S.today);
+    save();
     render();
   },
   safePlay() {
@@ -152,8 +271,8 @@ const A = {
   },
   start() {
     if (!S.attempt) {
-      store.set('streaksBeforeToday', S.streaks);
-      S.attempt = R.newAttempt(S.today, data.dailyThree.lives);
+      if (S.day === S.today) store.set('streaksBeforeToday', S.streaks);
+      S.attempt = R.newAttempt(S.day, data.dailyThree.lives);
       save();
     }
     if (S.attempt.finished) {
@@ -179,10 +298,13 @@ const A = {
   finishDay() {
     stopMotion();
     if (!S.attempt) return;
-    const f = R.finish(S.attempt, S.streaks);
-    S.attempt = f.attempt;
-    S.streaks = f.streaks;
-    S.summary = f.summary;
+    if (!S.attempt.finished) {
+      const onTime = S.attempt.dayNumber === R.todayNumber(data.dailyThree.epoch);
+      const f = R.finish(S.attempt, S.streaks);
+      S.attempt = { ...f.attempt, late: !onTime, streaksAfter: onTime ? f.streaks : null };
+      if (onTime) S.streaks = f.streaks;
+    }
+    S.summary = summaryFor(S.attempt);
     S.showFlipAgain = false;
     save();
     S.shareNote = '';
@@ -404,10 +526,10 @@ const A = {
   resetToday() {
     stopMotion();
     const before = store.get('streaksBeforeToday', null);
-    if (before && S.attempt) S.streaks = before;
-    S.attempt = null;
-    S.summary = null;
+    if (before && attempts[S.today]) S.streaks = before;
+    delete attempts[S.today];
     S.lastResult = null;
+    selectDay(S.today);
     save();
     S.screen = 'home';
     render();
@@ -521,33 +643,157 @@ function tipRow(icon, text) {
 }
 
 // ---- screens ----
-function screenDaily() {
+
+// ---- daily three: the day strip, the day's card, its set, the calendar and the chart ----
+const STRIP_DAYS = 14;
+
+/** How a day stands: played on the day, played late, started, or open. */
+function dayState(day, results) {
+  const r = results[day];
+  if (r) return r.late ? 'late' : 'played';
+  if (attempts[day]) return 'started';
+  return 'open';
+}
+function dayA11y(day, st) {
+  const parts = [];
+  if (day === S.today) parts.push(Copy.dayState.today);
+  if (st !== 'open' || day !== S.today) parts.push(Copy.dayState[st]);
+  return Copy.dayTileA11y(longDate(day), day, parts.join(', '));
+}
+
+/** The last two weeks, today last and in yellow, "See more" opening the calendar. */
+function dayStrip(results) {
+  const first = Math.max(1, S.today - STRIP_DAYS + 1);
+  let tiles = `<button class="daytile more" data-action="openCalendar">${pixelIcon(PIXELS.back, C.text2, 10, 14)}<span>${Copy.seeMore}</span></button>`;
+  for (let d = first; d <= S.today; d++) {
+    const st = dayState(d, results);
+    const cls = ['daytile', st, d === S.today ? 'today' : '', d === S.day ? 'selected' : ''].filter(Boolean).join(' ');
+    tiles += `<button class="${cls}" data-action="pickDay" data-day="${d}" aria-pressed="${d === S.day}" aria-label="${esc(dayA11y(d, st))}">
+      <span class="wd">${weekday(d, 'short').toUpperCase()}</span><b>${dateOf(d).getDate()}</b><i class="mark" aria-hidden="true"></i></button>`;
+  }
+  return `<div class="daystrip" id="daystrip" role="group" aria-label="${Copy.dayStripA11y}">${tiles}</div>`;
+}
+
+function dayLine() {
+  const isToday = S.day === S.today;
+  return `<div class="dayline"><b>${esc(isToday ? Copy.todayLabel : Copy.pastLabel(S.day))}</b><span>${esc(longDate(S.day))}</span><i></i></div>`;
+}
+
+/** The selected day's card: its set, where it stands and the one button that plays it. */
+function dayCard() {
   const a = S.attempt;
+  const isToday = S.day === S.today;
+  const over = !!a && (a.finished || R.outOfLives(a));
+  const label = !a ? (isToday ? Copy.playDay : Copy.playLate) : over ? Copy.seeDayResult : Copy.continueDay;
+  let status = '';
+  if (a?.finished) {
+    status = `<div class="marks">${a.levels.map((l) => (l.passed ? stars(l.stars, 3, 14, 2) : pixelIcon(PIXELS.miss, C.coral, 14, 14))).join('')}</div>
+      <p class="meta strong">Levels ${R.levelsPassed(a.levels)}/3 · Stars ${R.starsBanked(a.levels)}/9${a.late ? ` · <span class="latetag">${Copy.lateTag}</span>` : ''}</p>`;
+  } else if (a) {
+    status = `<div class="lives">${hearts(a.lives, a.totalLives ?? data.dailyThree.lives)}<span class="meta">${Copy.dayLevel(Math.min(a.currentIndex, 2) + 1)}</span></div>`;
+  } else if (!isToday) {
+    status = `<p class="meta">${Copy.missedNote}</p>`;
+  }
+  return `<div class="card daycard">
+    <div class="dayhead"><div>${eyebrow(Copy.dailyLabel(S.day))}<p class="cardtitle">${esc(Copy.daySetTitle(isToday, weekday(S.day)))}</p><p class="meta">${Copy.daySub}</p></div>${canvas('dayArt', 118, ' aria-hidden="true"', 92)}</div>
+    ${status}
+    <button class="go" data-action="start">${esc(label)}${pixelIcon(PIXELS.chevronRight, C.ground, 8, 12)}</button>
+  </div>`;
+}
+
+/** Your own history: how many days ended on each star total, the selected day picked out. */
+function starsChart(results) {
+  const days = Object.entries(results).map(([d, r]) => ({ day: Number(d), ...r }));
+  if (!days.length) return `<div class="card chart">${eyebrow(Copy.chartLabel)}<p class="meta">${Copy.chartEmpty}</p></div>`;
+  const counts = Array.from({ length: 10 }, (_, i) => days.filter((r) => r.stars === i).length);
+  const max = Math.max(1, ...counts);
+  const sel = results[S.day];
+  const cols = counts.map((c, i) => {
+    const mine = !!sel && sel.stars === i;
+    return `<div class="col${mine ? ' this' : ''}" role="listitem" aria-label="${Copy.chartBar(i, c)}" title="${Copy.chartBar(i, c)}">
+      <span class="b">${(() => {
+        const h = c ? Math.max(6, Math.round((c / max) * 100)) : 0;
+        return `<i style="height:${h}%"></i>${mine ? `<em style="bottom:calc(${h}% + 2px)">${c}</em>` : ''}`;
+      })()}</span><span class="x">${i}</span></div>`;
+  }).join('');
+  const best = Math.max(...days.map((r) => r.stars));
+  const late = days.filter((r) => r.late).length;
+  const name = S.day === S.today ? Copy.todayLabel : `${weekday(S.day)} #${S.day}`;
+  return `<div class="card chart">
+    ${eyebrow(Copy.chartLabel)}
+    <div class="bars" role="list" aria-label="${Copy.chartLabel}">${cols}</div>
+    <p class="meta axis">${Copy.chartAxis}</p>
+    ${sel ? `<p class="meta key"><i aria-hidden="true"></i>${esc(Copy.chartThisDay(name, sel.stars))}</p>` : ''}
+    <p class="meta">${Copy.chartSummary(days.length, late, best)}</p>
+  </div>`;
+}
+
+/** The month calendar: every day since day 1, how it went, today in yellow. */
+function sheetCalendar(results) {
+  const { y, m } = S.calendar;
+  const firstWeekday = new Date(y, m, 1).getDay();
+  const length = new Date(y, m + 1, 0).getDate();
+  const t = dateOf(S.today);
+  const e = dateOf(1);
+  const canPrev = y * 12 + m > e.getFullYear() * 12 + e.getMonth();
+  const canNext = y * 12 + m < t.getFullYear() * 12 + t.getMonth();
+  let cells = '<span></span>'.repeat(firstWeekday);
+  for (let d = 1; d <= length; d++) {
+    const day = dayOf(y, m, d);
+    if (day < 1 || day > S.today) {
+      cells += `<span class="calday off">${d}</span>`;
+      continue;
+    }
+    const st = dayState(day, results);
+    const cls = ['calday', st, day === S.today ? 'today' : '', day === S.day ? 'selected' : ''].filter(Boolean).join(' ');
+    cells += `<button class="${cls}" data-action="pickDay" data-day="${day}" aria-label="${esc(dayA11y(day, st))}">${d}<i class="mark" aria-hidden="true"></i></button>`;
+  }
+  const month = new Date(y, m, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  const todayDone = !!attempts[S.today]?.finished;
+  return `<div class="scrim" data-action="closeCalendar"></div>
+  <div class="sheet calendar" role="dialog" aria-modal="true" aria-label="${Copy.calendarA11y}">
+    <div class="split"><p class="cardtitle">${Copy.calendarTitle}</p><button class="icon framed" data-action="closeCalendar" aria-label="${Copy.closeA11y}">${pixelIcon(PIXELS.close, C.text, 14, 14)}</button></div>
+    <div class="monthnav">
+      <button class="icon framed" data-action="calPrev" aria-label="${Copy.prevMonth}"${canPrev ? '' : ' disabled'}>${pixelIcon(PIXELS.back, C.text, 10, 14)}</button>
+      <b>${esc(month)}</b>
+      <button class="icon framed" data-action="calNext" aria-label="${Copy.nextMonth}"${canNext ? '' : ' disabled'}>${pixelIcon(PIXELS.chevronRight, C.text, 10, 14)}</button>
+    </div>
+    <p class="streakline">${esc(Copy.streakLine(displayedStreaks(), todayDone))}</p>
+    <div class="calgrid">${Copy.weekdays.map((w) => `<span class="wd">${w}</span>`).join('')}${cells}</div>
+    <div class="legend callegend"><span><i class="k played"></i>${Copy.legendPlayed}</span><span><i class="k late"></i>${Copy.legendLate}</span><span><i class="k today"></i>${Copy.legendToday}</span></div>
+  </div>`;
+}
+
+function screenDaily() {
+  const results = dayResults();
+  const a = S.attempt;
+  const isToday = S.day === S.today;
   const st = displayedStreaks();
-  const button = !a ? Copy.startSet : a.finished || R.outOfLives(a) ? Copy.seeResult : Copy.continueSet;
   const rows = S.set.map((trick, i) => {
     const d = R.DIFFICULTIES[i];
     const level = a?.levels[i];
     const status = level?.passed
       ? `<div class="passed">${stars(level.stars, 3, 16, 3)}<span class="meta">${Copy.levelPassed}</span></div>`
       : a?.finished ? `<p class="meta" style="color:${C.coralLight}">${Copy.levelNotPassed}</p>` : '';
+    const streak = isToday ? `<div class="streak">${eyebrow(Copy.streak)}<p class="trick yellow">${st[d]}</p></div>` : '';
     return `<div class="row"><div>${eyebrow(Copy.difficulty(d))}<p class="trick">${esc(trick.name.toLowerCase())}</p>
-      <p class="meta">${esc(trick.recipeLine)}</p>${status}</div>
-      <div class="streak">${eyebrow(Copy.streak)}<p class="trick yellow">${st[d]}</p></div></div>`;
+      <p class="meta">${esc(trick.recipeLine)}</p>${status}</div>${streak}</div>`;
   }).join('');
   return `<div class="screen">
     <div class="topbar"><button class="icon" data-action="home" aria-label="${Copy.backHome}">${pixelIcon(PIXELS.back, C.text, 15, 21)}</button></div>
     ${title(Copy.dailyTitle)}
     <p class="body">${Copy.dailyBody}</p>
-    <div class="lives">${hearts(lives(), totalLives(), true)}<span class="meta">${Copy.livesNote}</span></div>
-    ${eyebrow(Copy.listLabel(S.today))}
+    ${dayStrip(results)}
+    ${dayLine()}
+    ${dayCard()}
+    ${eyebrow(Copy.setLabel(S.day, isToday))}
     <div class="list">${rows}</div>
+    ${starsChart(results)}
     <div class="spacer"></div>
-    <p class="meta">${dayIsOver() ? Copy.doneForTodayNote : Copy.dailyFootnote}</p>
-    ${primary(button, 'start')}
-    ${a && !a.finished && !R.outOfLives(a) ? links([[Copy.finishToday, 'finishEarly']]) : ''}
-    <div class="test">${eyebrow(Copy.testEyebrow, C.coralLight)}${links([[Copy.recorderLink, null, '../recorder/'], [Copy.resetToday, 'resetToday']])}</div>
-  </div>`;
+    <p class="meta">${isToday && dayIsOver() ? Copy.doneForTodayNote : Copy.dailyFootnote}</p>
+    ${a && !a.finished && !R.outOfLives(a) ? links([[isToday ? Copy.finishToday : Copy.finishThisSet, 'finishEarly']]) : ''}
+    <div class="test">${eyebrow(Copy.testEyebrow, C.coralLight)}${links([[Copy.recorderLink, null, '../recorder/'], [Copy.resetToday, 'resetToday'], [Copy.fillPast, 'fillPast'], [Copy.clearPast, 'clearPast']])}</div>
+  </div>${S.calendar ? sheetCalendar(results) : ''}`;
 }
 
 function screenSafePlay() {
@@ -784,7 +1030,7 @@ function levelHeader() {
     <button class="icon" data-action="leaveLevel" aria-label="${Copy.leaveLevelA11y}">${pixelIcon(PIXELS.close, C.text, 14, 14)}</button>
     <span class="eyebrow grow">${esc(isJourney()
       ? J.isExit(stageDef()) ? Copy.headerExit(stageJourney().name) : Copy.headerStage(stageJourney().name, S.stage.stageIndex + 1)
-      : Copy.headerDaily(S.today, (S.attempt?.currentIndex ?? 0) + 1))}</span>
+      : Copy.headerDaily(S.attempt?.dayNumber ?? S.day, (S.attempt?.currentIndex ?? 0) + 1))}</span>
     ${hearts(lives(), totalLives())}
   </div>`;
 }
@@ -1033,22 +1279,24 @@ function screenDailyResult() {
   const s = S.summary;
   const cells = s.levels.map((l, i) => `<div role="img" aria-label="${['Easy', 'Medium', 'Hard'][i]}: ${l.passed ? Copy.starsA11y(l.stars, 3) : 'missed'}">
     ${eyebrow(['Easy', 'Med', 'Hard'][i])}${l.passed ? stars(l.stars, l.stars, 18, 3) : pixelIcon(PIXELS.miss, C.coral, 18, 18)}</div>`).join('');
+  const isToday = s.dayNumber === S.today;
+  const short = dateOf(s.dayNumber).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
   return `<div class="screen">
-    ${eyebrow(Copy.resultEyebrow)}
-    ${title(Copy.resultTitle, 40)}
+    ${eyebrow(isToday ? Copy.resultEyebrow : Copy.resultEyebrowPast(s.dayNumber, short))}
+    ${isToday ? title(Copy.resultTitle, 40) : title(Copy.resultTitlePast(weekday(s.dayNumber)), 30)}
     <div class="card">
       ${eyebrow(Copy.cardLabel)}
       <p class="cardtitle">Daily Three #${s.dayNumber}</p>
       <div class="cells">${cells}</div>
       <p><b>Levels ${R.levelsPassed(s.levels)}/3 · Stars ${R.starsBanked(s.levels)}/9</b></p>
-      <p class="meta">Streaks: Easy ${s.streaks.easy} · Med ${s.streaks.medium} · Hard ${s.streaks.hard}</p>
+      <p class="meta">${s.late ? Copy.lateStreakNote : `Streaks: Easy ${s.streaks.easy} · Med ${s.streaks.medium} · Hard ${s.streaks.hard}`}</p>
       <i class="sign" aria-hidden="true"></i>
     </div>
     <p class="body">${esc(s.summaryLine)}</p>
     ${S.shareNote ? `<p class="meta">${esc(S.shareNote)}</p>` : ''}
     <div class="spacer"></div>
     ${primary(Copy.share, 'share')}
-    ${links([[Copy.home, 'home']])}
+    ${links([[Copy.backToDaily, 'toDaily'], [Copy.home, 'home']])}
   </div>`;
 }
 
@@ -1068,7 +1316,29 @@ const still = (fn) => (cv) => {
   c.clear();
   fn(c);
 };
+/** A finished day's face: delighted for all three, down to sad for none, on that result's colour. */
+function dayFace(a) {
+  const passed = R.levelsPassed(a.levels);
+  if (passed === 3) return resultFace({ kind: 'cleanCatch', stars: Math.max(1, Math.min(3, Math.round(R.starsBanked(a.levels) / 3))) });
+  if (passed === 2) return resultFace({ kind: 'cleanCatch', stars: 1 });
+  if (passed === 1) return resultFace({ kind: 'notQuite' });
+  return resultFace({ kind: 'missedCatch' });
+}
 const DRAW = {
+  // The day card: mid-flip and surprised for a day to play, resting with the
+  // day's result face once it's done, asleep on the cushion for a day missed.
+  dayArt: still(({ ctx, w, h }) => {
+    const a = S.attempt;
+    drawCushion(ctx, w / 2, h - 30, w - 16);
+    if (a?.finished) {
+      drawPhone(ctx, { cx: w / 2, cy: h - 44, s: 0.62, orientation: POSE.flat, camera: POSE.lookDown, face: dayFace(a) });
+    } else if (!a && S.day !== S.today) {
+      drawPhone(ctx, { cx: w / 2, cy: h - 44, s: 0.62, orientation: POSE.flat, camera: POSE.lookDown, face: 'sleepy' });
+    } else {
+      const trick = S.set[2] ?? S.set[0];
+      drawPhone(ctx, { cx: w / 2, cy: h / 2 - 12, s: 0.55, orientation: recipePose(trick, 0.35), camera: POSE.lookDown, face: FLIGHT_FACE.air(0.5) });
+    }
+  }),
   // Hold still: the phone as it is now, live, and over it a dashed outline of
   // where it should be (flat, screen up). Lining them up is lying flat.
   // Its face is the mood dial: sad when tilted or when calibration looks off,
@@ -1153,6 +1423,9 @@ function render() {
   };
   root.innerHTML = (screens[S.screen] ?? screenHome)();
   drawCanvases();
+  const strip = document.getElementById('daystrip');
+  const picked = strip?.querySelector('.selected');
+  if (picked) strip.scrollLeft = picked.offsetLeft - (strip.clientWidth - picked.offsetWidth) / 2;
   // Back to the top only when the screen or phase changes, not on a refresh in place.
   const where = `${S.screen}/${S.phase}`;
   if (where !== shown) window.scrollTo(0, 0);

@@ -152,3 +152,72 @@ p.center { display: block; }
 .calib.check { color: var(--coral-light); }
 .calib.check i { background: var(--coral); }
 .calib.inline { display: inline-flex; margin: 0 0 0 8px; font-size: 12px; font-weight: 700; }
+
+/* Daily Three: the day strip, the day line and card, the chart and the calendar (after the Three Pins layout). */
+.daystrip { position: relative; display: flex; gap: 8px; overflow-x: auto; margin: 0 -28px; padding: 4px 28px;
+  scrollbar-width: none; scroll-snap-type: x proximity; }
+.daystrip::-webkit-scrollbar { display: none; }
+.daytile { flex: none; width: 60px; height: 82px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  border: 2px solid var(--divider); background: var(--card); scroll-snap-align: center; }
+.daytile .wd { font-size: 11px; font-weight: 700; letter-spacing: 1px; color: var(--text-2); }
+.daytile b { font: 700 24px var(--title); line-height: 1.1; }
+.daytile.more { width: 76px; border-style: dashed; border-color: var(--dim); background: none; gap: 6px; font-size: 12px; font-weight: 700; color: var(--text-2); }
+.daytile.selected { border-color: var(--cyan); }
+.daytile.today { background: var(--yellow); border-color: var(--yellow); color: var(--ground); }
+.daytile.today .wd { color: var(--ground); }
+.daytile.today.selected { box-shadow: inset 0 0 0 2px var(--ground); }
+.mark { display: block; width: 8px; height: 8px; margin-top: 4px; }
+.played .mark { background: var(--cyan); }
+.late .mark { border: 2px solid var(--cyan); }
+.started .mark { width: 10px; height: 3px; margin-top: 7px; background: var(--text-2); }
+.today.played .mark { background: var(--ground); }
+.today.late .mark { border-color: var(--ground); }
+.today.started .mark { background: var(--ground); }
+
+.dayline { display: flex; align-items: center; gap: 12px; margin-top: 4px; }
+.dayline b { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; color: var(--cyan); white-space: nowrap; }
+.dayline span { font-size: 14px; color: var(--text-2); white-space: nowrap; }
+.dayline i { flex: 1; height: 2px; background: var(--divider); min-width: 12px; }
+
+.daycard { gap: 12px; }
+.dayhead { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.dayhead > div { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.dayhead canvas { flex: none; margin: -6px -8px -8px 0; }
+.marks { display: flex; gap: 12px; align-items: center; }
+.latetag { color: var(--coral-light); }
+.go { align-self: flex-start; display: inline-flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 20px;
+  background: var(--yellow); color: var(--ground); font: 700 20px var(--title); }
+.go:active { opacity: 0.75; }
+
+.chart { gap: 10px; }
+.bars { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; height: 128px; }
+.bars .col { display: flex; flex-direction: column; min-height: 0; }
+.bars .b { position: relative; flex: 1; min-height: 0; margin-top: 18px; }
+.bars .b em { position: absolute; left: -4px; right: -4px; font: normal 700 12px var(--mono); text-align: center; }
+.bars .b i { position: absolute; left: 0; right: 0; bottom: 0; display: block; background: var(--text-2); }
+.bars .col.this .b i { background: var(--yellow); }
+.bars .x { font-size: 11px; font-weight: 700; color: var(--text-2); text-align: center; border-top: 2px solid var(--divider); padding-top: 4px; }
+.chart .axis { text-align: center; margin-top: -4px; }
+.chart .key { display: flex; align-items: center; gap: 8px; color: var(--text); }
+.chart .key i { width: 12px; height: 12px; background: var(--yellow); flex: none; }
+
+.sheet.calendar { gap: 12px; max-height: 94dvh; overflow-y: auto; }
+.icon.framed { border: 2px solid var(--divider); }
+.icon[disabled] { opacity: 0.3; cursor: default; }
+.monthnav { display: flex; justify-content: space-between; align-items: center; }
+.monthnav b { font: 700 20px var(--title); }
+.streakline { text-align: center; font-size: 14px; font-weight: 700; color: var(--yellow); }
+.calgrid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.calgrid .wd { text-align: center; font-size: 12px; font-weight: 700; color: var(--text-2); padding-bottom: 2px; }
+.calday { aspect-ratio: 1 / 1; min-height: 40px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: var(--ground); border: 2px solid transparent; font-size: 15px; font-weight: 700; }
+.calday .mark { margin-top: 3px; width: 7px; height: 7px; }
+.calday.off { background: none; color: var(--dim); }
+.calday.selected { border-color: var(--cyan); }
+.calday.today { background: var(--yellow); color: var(--ground); }
+.calday.today.selected { border-color: var(--yellow); box-shadow: inset 0 0 0 2px var(--ground); }
+.callegend { justify-content: center; flex-wrap: wrap; padding-top: 4px; }
+.callegend .k { width: 12px; height: 12px; }
+.callegend .k.played { background: var(--cyan); }
+.callegend .k.late { border: 2px solid var(--cyan); }
+.callegend .k.today { background: var(--yellow); }
