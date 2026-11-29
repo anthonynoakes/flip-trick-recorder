@@ -18,7 +18,11 @@
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--ground); color: var(--text); }
-body { font: 16px/1.45 var(--mono); -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+/* A game, not a document: the page doesn't zoom (pan only, no pinch or double-tap),
+   and nothing on it can be selected or long-pressed for a callout. */
+html { touch-action: pan-x pan-y; }
+body { font: 16px/1.45 var(--mono); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 main { max-width: 430px; margin: 0 auto; min-height: 100dvh; overflow-x: hidden; }
 p { margin: 0; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
