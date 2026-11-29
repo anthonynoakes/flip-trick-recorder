@@ -1,4 +1,4 @@
-/* Values from handoff/design-tokens.json, as apple/FlipTrick/Design/Theme.swift uses them. */
+/* :root is written at build time from src/content/tokens.json (colours and type, shared with the iPhone app). */
 :root {
   --ground: #1B1247;
   --card: #251B60;
@@ -8,8 +8,10 @@
   --yellow: #FFD23F;
   --coral: #FF5C7A;
   --coral-light: #FF8FA3;
+  --coral-highlight: #FF9DB0;
   --cyan: #35E0D4;
   --dim: #43348F;
+  --ink: #0E0828;
   --title: "TeX Gyre Adventor", "Avenir Next", "Century Gothic", system-ui, sans-serif;
   --mono: "Space Mono", ui-monospace, "SF Mono", Menlo, monospace;
   color-scheme: dark;
@@ -253,3 +255,9 @@ p.center { display: block; }
 .bestcol .link { min-height: 36px; }
 .measure .yellow { color: var(--yellow); }
 .go.ghost { background: none; color: var(--text); border: 2px solid var(--text-2); padding: 0 14px; }
+
+/* Install as an app: the steps sheet */
+.sheet.install { gap: 14px; }
+.steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.step { display: flex; align-items: center; gap: 14px; font-size: 15px; }
+.stepicon { width: 40px; height: 40px; flex: none; display: inline-flex; align-items: center; justify-content: center; border: 2px solid var(--divider); }

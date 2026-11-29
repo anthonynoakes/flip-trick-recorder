@@ -1,4 +1,4 @@
-/* Values from the hand-off's design tokens. */
+/* :root is written at build time from src/content/tokens.json (colours and type, shared with the iPhone app). */
 :root {
   --ground: #1B1247;
   --card: #251B60;
@@ -8,8 +8,10 @@
   --yellow: #FFD23F;
   --coral: #FF5C7A;
   --coral-light: #FF8FA3;
+  --coral-highlight: #FF9DB0;
   --cyan: #35E0D4;
   --dim: #43348F;
+  --ink: #0E0828;
   --title: "TeX Gyre Adventor", "Avenir Next", "Century Gothic", system-ui, sans-serif;
   --mono: "Space Mono", ui-monospace, "SF Mono", Menlo, monospace;
   color-scheme: dark;
