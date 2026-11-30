@@ -6,12 +6,18 @@
 
 This is an early test build. Tricks, star bars and wording are still being tuned.
 
+![The loading flip, the safe-play screen, and Home with today's three tricks](docs/screens/first-run.png)
+
 ## How a flip works
 
 1. **Watch the demo.** Every trick opens with the phone character showing how it's done. Keep your flip under the coral line; tricks scored on hang time also have a cyan line to clear, with the range between shaded.
-2. **Hold still.** Lay the phone flat in your hand, screen up. A bar fills as it settles. The line under the bar says "Calibrating…" in yellow until the phone has lain still, then "Calibrated" in blue.
-3. **Flip when ready.** There's no countdown. Toss, turn, catch.
-4. **See how it went.** A slow-motion replay of your flip plays over the perfect one, with what was measured: hang time, turn, wobble and catch.
+2. **Hold still.** Lay the phone flat in your hand, screen up. A bar fills as it settles; a resting hand is steady enough, and a small jiggle once it's full doesn't empty it. The line under the bar says "Calibrating…" in yellow until the phone has lain still, then "Calibrated" in blue.
+3. **Flip when ready.** There's no countdown. Toss, turn, catch. While the phone is in the air, its whole screen becomes the character's face, and it ignores taps until a moment after the catch, so the hand that caught it can't press a button by accident.
+4. **See how it went.** A slow-motion replay of your flip plays over the perfect one, with what was measured: hang time, turn, wobble and catch. The next step is always at the bottom of the screen.
+
+![A flip: the demo, Hold still, the face in the air, a clean catch and its replay](docs/screens/a-flip.png)
+
+Each trick says how strictly it's judged. The first ones are forgiving: The Hop counts any low hop, caught any side up, and The Float shows its wobble without scoring it. Later tricks score the turn, the stillness and the side it's caught on.
 
 | Result | What it means |
 | --- | --- |
@@ -21,6 +27,8 @@ This is an early test build. Tricks, star bars and wording are still being tuned
 | Missed catch | Dropped, or caught too hard. Costs a life. |
 | Too high to count | Over the line. No stars, and no life lost: height never scores. |
 
+![Under the star bar, not quite, a missed catch, too high, and the day's result](docs/screens/results.png)
+
 ## Daily Three
 
 Three tricks, easy, medium and hard, with three lives shared between them. Everyone gets the same set each day, and only your first go of the day counts.
@@ -29,9 +37,29 @@ Three tricks, easy, medium and hard, with three lives shared between them. Every
 - **Practice:** once today's go is done, practice it as often as you like, and play any earlier day as practice. Practice never changes your history or your streaks.
 - **History:** the strip of recent days, and the calendar behind "More". Each day shows three marks for its three levels: cyan for passed, coral for not passed, hollow for still to play. A day you skipped shows a sad face. The calendar also charts your stars by day.
 
+![Home with the day strip, the calendar, a missed day to practise, and a practice result](docs/screens/daily-three.png)
+
 ## Journeys
 
 Three journeys, played in order: **Hang Time** (The Hop, The Float, Still Hop), **Spins** (Half, Full and Double Spin) and **Flips** (Half, Full and Double Flip). Each has four stages and an exit test with tighter margins, and passing the exit test opens the next journey. Any stage you've cleared can be replayed from the start; it keeps your best go, most stars first, then most lives left.
+
+![The journeys, the Hang Time journey, a stage and a cleared stage](docs/screens/journeys.png)
+
+## The art
+
+Everything is drawn by the game's own code: one phone character, its face set by two dials (mood and surprise), a small set of colours and 17 pixel icons. The full art kit, with where each piece comes from, is in [docs/art-kit](docs/art-kit/README.md).
+
+![The phone character: standing, flat in the hand, in the air, the back, sleepy, sad, oops](docs/art-kit/poses.png)
+
+![Every face, from delighted to very sad and from calm to whoa](docs/art-kit/faces.png)
+
+![The phone at each result, in the result's colour](docs/art-kit/result-faces.png)
+
+![The loading flip, frame by frame](docs/art-kit/loading-flip.png)
+
+![The colours](docs/art-kit/colours.png)
+
+![The 17 pixel icons](docs/art-kit/pixel-icons.png)
 
 ## Play safe
 
@@ -80,5 +108,7 @@ Then open http://localhost:8765/app/. On a computer, the page stops at its loadi
 | `pages/` | The page shells, stylesheets, the web app manifest and icons |
 | `tests/` | The core against every recorded fixture, the model with fake ports, and the iPhone bundle in a bare JavaScript engine |
 | `tools/build.mjs` | Bundles each page with content-hashed file names |
+| `tools/art-kit.mjs` | Draws the art kit (`art-kit/` in the main project, copied to `docs/art-kit/` here) with the game's own code: `npm run art-kit` |
+| `tools/screens.mjs` | Plays the built game in a phone-sized browser and saves the screenshots above (`docs/screens/`): `npm run screens` |
 
-**Publishing:** run `npm run check`, replace this repository's `app/`, `recorder/` and `index.html` with the contents of `web/dist/`, then commit and push; Pages deploys in about a minute. Every file is named by its content hash, so phones pick up a deploy on their next reload. The build time at the foot of Settings shows which build a phone is running.
+**Publishing:** run `npm run check`, replace this repository's `app/`, `recorder/` and `index.html` with the contents of `web/dist/` (and, when the art or screens changed, `docs/` with fresh pictures from `npm run art-kit` and `npm run screens`), then commit and push; Pages deploys in about a minute. Every file is named by its content hash, so phones pick up a deploy on their next reload. The build time at the foot of Settings shows which build a phone is running.
