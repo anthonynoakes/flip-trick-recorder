@@ -271,7 +271,7 @@
     ]
   },
   "journeys": {
-    "note": "Three journeys in order, each with four stages and an exit test (app spec v0.1). Lives, stage totals and the exit test's tighter margins are placeholders. Trick picks follow the Hang Time example by position.",
+    "note": "Three journeys in order, each with four stages and an exit test (app spec v0.1). Lives, stage totals and the exit test's tighter margins are placeholders. Trick picks follow the Hang Time example by position. Every stage plays its levels in the order listed (decided 30 November; the spec had stages 2 and 3 in any order).",
     "list": [
       {
         "id": "hang-time",
@@ -313,7 +313,7 @@
       {
         "id": "2",
         "levels": 2,
-        "order": "any",
+        "order": "fixed",
         "lives": 3,
         "stageTotal": null,
         "marginScale": 1.0
@@ -321,7 +321,7 @@
       {
         "id": "3",
         "levels": 3,
-        "order": "any",
+        "order": "fixed",
         "lives": 3,
         "stageTotal": null,
         "marginScale": 1.0
