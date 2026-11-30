@@ -31,8 +31,6 @@ canvas { display: block; width: 100%; }
 
 .screen { min-height: 100dvh; display: flex; flex-direction: column; gap: 16px;
   padding: calc(env(safe-area-inset-top) + 16px) 28px calc(env(safe-area-inset-bottom) + 12px); }
-.level { min-height: 100dvh; display: flex; flex-direction: column; }
-.level .screen.inner { min-height: 0; flex: 1; padding-top: 16px; }
 .spacer { flex: 1; min-height: 0; }
 .center { text-align: center; display: flex; justify-content: center; }
 p.center { display: block; }
@@ -311,7 +309,7 @@ p.center { display: block; }
 .flight canvas { display: block; width: 100%; height: 100%; }
 .flight.leaving { opacity: 0; }
 
-/* Home and Journeys keep their heading in place; only what is under it scrolls.
+/* Screens keep their heading in place; only what is under it scrolls.
    The page itself doesn't scroll or bounce, so the heading never moves. */
 html:has(.screen.pinned), html:has(.screen.pinned) body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 .screen.pinned { height: 100dvh; min-height: 0; padding: 0; gap: 0; }
@@ -320,6 +318,17 @@ html:has(.screen.pinned), html:has(.screen.pinned) body { height: 100%; overflow
 .pinhead.scrolled { border-bottom-color: var(--divider); }
 .pinned > .scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
   display: flex; flex-direction: column; gap: 16px; padding: 4px 28px calc(env(safe-area-inset-bottom) + 12px); }
+/* The next action (and its links) stays anchored at the bottom, always in reach;
+   a line shows over it while there is more to scroll to above it. */
+.pinfoot { flex: none; display: flex; flex-direction: column; gap: 16px; background: var(--ground);
+  padding: 12px 28px calc(env(safe-area-inset-bottom) + 12px); border-top: 2px solid transparent; transition: border-color 0.15s; }
+.pinfoot.more { border-top-color: var(--divider); }
+.pinned:has(> .pinfoot) > .scroll { padding-bottom: 12px; }
+/* With no heading, the contents start below the status bar. */
+.pinned > .scroll:first-child { padding-top: calc(env(safe-area-inset-top) + 16px); }
+/* A level's own header row (close, where you are, lives) is its heading. */
+.pinned.level .pinhead { padding: 0 0 4px; gap: 0; }
+.pinned.level > .scroll { padding-top: 16px; }
 /* Items keep their own height when the contents run long; the area scrolls instead. */
 .pinned > .scroll > * { flex-shrink: 0; }
 .screen.home .pinhead { padding-bottom: 8px; }
