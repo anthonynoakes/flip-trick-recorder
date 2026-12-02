@@ -81,34 +81,25 @@ Open **Settings → Install as app**. In Chrome it opens the browser's install p
 
 ---
 
-## Developer quickstart
+## For developers
 
-This repository holds only the built site, published by GitHub Pages: `app/` (the game), `recorder/` (a sensor recorder for tuning the detector) and `index.html` (links to both). The source is the `web/` folder of the main Flip Trick project.
+This repository holds only the built site, which GitHub Pages serves: `app/` (the game), `recorder/` (a sensor recorder for tuning the detector), `index.html` (links to both) and the README's pictures in `docs/`. Don't edit the site files here: they are replaced on every publish.
 
-**You need** Node 22.18 or later, which runs the TypeScript sources and tests directly.
+The source is the private repository [anthonynoakes/flip-trick](https://github.com/anthonynoakes/flip-trick): ask its owner for access. It holds the shared TypeScript core and the web game, the iPhone app, the game data, the test recordings, the art kit and the tools, and its README starts from a fresh clone. In short, with Node 22.18 or later and Google Chrome:
 
 ```
-cd web
+git clone https://github.com/anthonynoakes/flip-trick
+git clone https://github.com/anthonynoakes/flip-trick-recorder   # this repo, beside it
+cd flip-trick/web
 npm install
-npm run check      # type-check, build, run the tests
-npm run build      # build only: dist/ (the site) and dist-ios/ (the core for the iPhone app)
-python3 -m http.server 8765 -d dist
+npm run check          # type-check, build, unit tests
+npm run serve          # the build at http://127.0.0.1:8765/app/
+npm run e2e            # browser tests against the build
+npm run publish-site   # copy the build and pictures into ../../flip-trick-recorder
 ```
 
-Then open http://localhost:8765/app/. On a computer, the page stops at its loading screen because it isn't a phone. Turn on device emulation in the browser's developer tools (a phone size, with touch) and reload. On the hold-still screen, **Test: simulate a flip** plays synthetic flips through the real detector, so the whole game can be played without moving a phone. Real motion needs a phone and HTTPS, which the published site provides.
+To play it on a computer, use Chrome's device mode (a phone size, with touch) and reload: the game only runs on phones. On the hold-still screen, **Test: simulate a flip** plays synthetic flips through the real detector, so every screen can be reached without moving a phone. Real motion needs a phone and HTTPS, which this site provides.
 
-**Where things are** (in `web/`):
+**Publishing:** after `npm run publish-site`, review the changes here, then commit and push; Pages deploys in about a minute. Every file is named by its content hash, so phones pick up a deploy on their next reload, and the build time at the foot of Settings shows which build a phone is running.
 
-| Path | What it is |
-| --- | --- |
-| `src/core/` | The shared game core: flip detection, scoring, Daily Three and journey rules, calibration, faces |
-| `src/model/game.ts` | Every screen's state and actions. Storage, motion and the clock come in as ports, so the same model can run in the iPhone app |
-| `src/content/` | Wording, colours and pixel icons |
-| `src/web/` | The web screens, the motion reader, the loading screen, Install as app, the recorder |
-| `pages/` | The page shells, stylesheets, the web app manifest and icons |
-| `tests/` | The core against every recorded fixture, the model with fake ports, and the iPhone bundle in a bare JavaScript engine |
-| `tools/build.mjs` | Bundles each page with content-hashed file names |
-| `tools/art-kit.mjs` | Draws the art kit (`art-kit/` in the main project, copied to `docs/art-kit/` here) with the game's own code: `npm run art-kit` |
-| `tools/screens.mjs` | Plays the built game in a phone-sized browser and saves the screenshots above (`docs/screens/`): `npm run screens` |
-
-**Publishing:** run `npm run check`, replace this repository's `app/`, `recorder/` and `index.html` with the contents of `web/dist/` (and, when the art or screens changed, `docs/` with fresh pictures from `npm run art-kit` and `npm run screens`), then commit and push; Pages deploys in about a minute. Every file is named by its content hash, so phones pick up a deploy on their next reload. The build time at the foot of Settings shows which build a phone is running.
+The pictures in `docs/` are drawn by the game's own code in the source repository: `npm run art-kit` redraws the art kit and `npm run screens` retakes the screenshots, and `publish-site` copies both here.

@@ -2,9 +2,9 @@
 
 Every picture here is drawn by the game's own code, so the kit always matches what the game shows. Colours and icons come from the shared content files, and every phone comes from the same drawing code the game uses. Nothing is a hand-made image.
 
-The kit lives in `art-kit/` in the main Flip Trick project. To redraw it after changing the art, run `npm run art-kit` in that project's `web/` folder (it needs Playwright and Chrome), then copy the pictures here.
+The kit lives in `art-kit/` in the source repository, [anthonynoakes/flip-trick](https://github.com/anthonynoakes/flip-trick) (private). To redraw it after changing the art, run `npm run art-kit` in its `web/` folder, then `npm run publish-site` to copy the pictures here.
 
-| Picture | What it shows | Source, in the main project |
+| Picture | What it shows | Source, in the source repository |
 | --- | --- | --- |
 | [colours.png](colours.png) | The 12 interface colours with their uses, the 5 result colours, the 4 face colours | `web/src/content/tokens.json` |
 | [pixel-icons.png](pixel-icons.png) | All 17 pixel icons at 4× size, with their grid sizes | `web/src/content/pixels.json` |
