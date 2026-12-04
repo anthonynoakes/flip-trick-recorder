@@ -21,7 +21,7 @@
     }
   },
   "sensing": {
-    "note": "One profile per platform. ios is Core Motion at 100 Hz. web is Safari's devicemotion at about 60 Hz: a copy of ios except where real web recordings have measured it. softCatchMaxPeakG is 16 g on the web since 29 November: 16 real hops caught in the hand jolted 1.7 to 13.9 g at the catch, so 5 g read 14 of them as hard catches. The synthetic hard catches reach 20 g and more. Hold still is looser on the web since 29 November too: a phone resting in a hand moved under 0.10 g and turned under 0.5 rad/s on 90% of readings, where 0.05 g and 0.25 rad/s passed 61%. Real drops are still to be recorded.",
+    "note": "One profile per platform. ios is Core Motion at 100 Hz. web is Safari's devicemotion at about 60 Hz: a copy of ios except where real web recordings have measured it. softCatchMaxPeakG is 20 g on the web since 3 December (16 g from 29 November): 16 real hops caught in the hand jolted 1.7 to 13.9 g at the catch, so 5 g read 14 of them as hard catches, and real half spins caught in the hand reached 17.5 g, where the iPhone's accelerometer tops out near 17 g on one axis. The synthetic hard catches reach 20.6 g and more. Smoothing the jolt doesn't separate them either: at 60 Hz a real hand catch is one or two readings over 4 g, as spiky as a synthetic hard catch, and averaged over two readings real catches reach 11.6 g where synthetic hard catches start at 10.8 g. So on the web the jolt in effect no longer fails a catch, and drops are judged by depth. launchWindowSeconds is 1.2 s on the web since 3 December: a real spin's wind-up and throw took up to 0.92 s from rest. Hold still is looser on the web since 29 November too: a phone resting in a hand moved under 0.10 g and turned under 0.5 rad/s on 90% of readings, where 0.05 g and 0.25 rad/s passed 61%. fitSensorOffset is on for the web since 3 December: each flight fits the accelerometer's offset from the phone's centre from its time in the air (about 4 cm towards the top and 1.5 cm to the side on the iPhone that recorded the half spins) and takes the pull the spin puts on it out of the throw, which read it as up to 9 cm of sideways drift. Real drops are still to be recorded.",
     "ios": {
       "sampleRateHz": 100,
       "steadyMaxUserAccelG": 0.05,
@@ -48,19 +48,20 @@
       "steadyMaxRotationRate": 0.5,
       "flatMinGravity": 0.85,
       "steadyFillSeconds": 1.0,
-      "launchWindowSeconds": 0.8,
+      "launchWindowSeconds": 1.2,
       "freeFallThresholdG": 0.3,
       "spinLeakRadiusMeters": 0.03,
       "freeFallConfirmSeconds": 0.05,
       "contactThresholdG": 0.7,
       "contactConfirmSamples": 2,
-      "softCatchMaxPeakG": 16.0,
+      "softCatchMaxPeakG": 20.0,
       "impactWindowSeconds": 0.15,
       "settleMaxRotationRate": 0.8,
       "settleMaxUserAccelG": 0.2,
       "settleHoldSeconds": 0.25,
       "settleTimeoutSeconds": 2.0,
-      "orientationMinGravity": 0.6
+      "orientationMinGravity": 0.6,
+      "fitSensorOffset": true
     }
   },
   "tricks": [
