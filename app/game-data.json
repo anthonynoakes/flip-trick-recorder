@@ -1,11 +1,11 @@
 {
   "version": "0.3",
-  "note": "Runtime data for Daily Three and the journeys. Rules follow the app spec v0.1 and handoff/game-data.json. Every sensing and scoring number is a placeholder until recorded test flips set it, and so are the new tricks' star bars, demo times and wording (drafts in the spec's pattern). Each trick is a recipe (what the trick is, which drives the demo, the wording and the synthetic flips) plus optional checks (how strictly a flip is judged: scored, shown or off, with their own margins and window). The Hop and The Float have loose checks for new players; the Swift core and the fixtures judge the recipe alone.",
+  "note": "Runtime data for Daily Three and the journeys. Rules follow the app spec v0.1 and handoff/game-data.json. Every sensing and scoring number is a placeholder until recorded test flips set it, and so are the new tricks' star bars, demo times and wording (drafts in the spec's pattern). Each trick is a recipe (what the trick is, which drives the demo, the wording and the synthetic flips) plus optional checks (how strictly a flip is judged: scored, shown or off, with their own margins and window). The Hop and The Float have loose checks for new players; the Swift core and the fixtures judge the recipe alone. scoring.perTurn (3 December, from real half and full spins) loosens judging as a trick turns further: the turn margin is at least 15% of the turn (27° half, 54° full, 108° double), the wobble margin grows 20° and the 0.5 s cap 0.15 s for each turn past the first half. limits.dropBelowMeters is 25 cm since 3 December (15 cm before): real catches in the hand came down up to 20 cm below take-off.",
   "limits": {
     "hangTimeCapSeconds": 0.5,
     "minHangTimeSeconds": 0.1,
     "maxFlightSeconds": 1.2,
-    "dropBelowMeters": 0.15
+    "dropBelowMeters": 0.25
   },
   "scoring": {
     "starBands": [
@@ -19,10 +19,11 @@
       "stillnessDegrees": 30,
       "catchZoneMeters": 0.2
     },
-    "grading": { "strict": 0.75, "normal": 1, "loose": 1.5, "veryLoose": 2 }
+    "grading": { "strict": 0.75, "normal": 1, "loose": 1.5, "veryLoose": 2 },
+    "perTurn": { "turnMarginShare": 0.15, "wobbleDegreesPerTurn": 20, "capSecondsPerTurn": 0.15 }
   },
   "sensing": {
-    "note": "One profile per platform. ios is Core Motion at 100 Hz. web is Safari's devicemotion at about 60 Hz: a copy of ios except where real web recordings have measured it. softCatchMaxPeakG is 20 g on the web since 3 December (16 g from 29 November): 16 real hops caught in the hand jolted 1.7 to 13.9 g at the catch, so 5 g read 14 of them as hard catches, and real half spins caught in the hand reached 17.5 g, where the iPhone's accelerometer tops out near 17 g on one axis. The synthetic hard catches reach 20.6 g and more. Smoothing the jolt doesn't separate them either: at 60 Hz a real hand catch is one or two readings over 4 g, as spiky as a synthetic hard catch, and averaged over two readings real catches reach 11.6 g where synthetic hard catches start at 10.8 g. So on the web the jolt in effect no longer fails a catch, and drops are judged by depth. launchWindowSeconds is 1.2 s on the web since 3 December: a real spin's wind-up and throw took up to 0.92 s from rest. Hold still is looser on the web since 29 November too: a phone resting in a hand moved under 0.10 g and turned under 0.5 rad/s on 90% of readings, where 0.05 g and 0.25 rad/s passed 61%. fitSensorOffset is on for the web since 3 December: each flight fits the accelerometer's offset from the phone's centre from its time in the air (about 4 cm towards the top and 1.5 cm to the side on the iPhone that recorded the half spins) and takes the pull the spin puts on it out of the throw, which read it as up to 9 cm of sideways drift. Real drops are still to be recorded.",
+    "note": "One profile per platform. ios is Core Motion at 100 Hz. web is Safari's devicemotion at about 60 Hz: a copy of ios except where real web recordings have measured it. softCatchMaxPeakG is 20 g on the web since 3 December (16 g from 29 November): 16 real hops caught in the hand jolted 1.7 to 13.9 g at the catch, so 5 g read 14 of them as hard catches, and real half spins caught in the hand reached 17.5 g, where the iPhone's accelerometer tops out near 17 g on one axis. The synthetic hard catches reach 20.6 g and more. Smoothing the jolt doesn't separate them either: at 60 Hz a real hand catch is one or two readings over 4 g, as spiky as a synthetic hard catch, and averaged over two readings real catches reach 11.6 g where synthetic hard catches start at 10.8 g. So on the web the jolt in effect no longer fails a catch, and drops are judged by depth. launchWindowSeconds is 1.2 s on the web since 3 December: a real spin's wind-up and throw took up to 0.92 s from rest. spinLeakRadiusMeters is 5 cm on the web since 3 December: the accelerometer of the iPhone that recorded the spins sits about 4.4 cm from a flat spin's axis, so at full-spin rates its pull in the air (up to 1.6 g) crossed the 3 cm allowance and ended flights early. Hold still is looser on the web since 29 November too: a phone resting in a hand moved under 0.10 g and turned under 0.5 rad/s on 90% of readings, where 0.05 g and 0.25 rad/s passed 61%. fitSensorOffset is on for the web since 3 December: each flight fits the accelerometer's offset from the phone's centre from its time in the air (about 4 cm towards the top and 1.5 cm to the side on the iPhone that recorded the half spins) and takes the pull the spin puts on it out of the throw, which read it as up to 9 cm of sideways drift. Real drops are still to be recorded.",
     "ios": {
       "sampleRateHz": 100,
       "steadyMaxUserAccelG": 0.05,
@@ -51,7 +52,7 @@
       "steadyFillSeconds": 1.0,
       "launchWindowSeconds": 1.2,
       "freeFallThresholdG": 0.3,
-      "spinLeakRadiusMeters": 0.03,
+      "spinLeakRadiusMeters": 0.05,
       "freeFallConfirmSeconds": 0.05,
       "contactThresholdG": 0.7,
       "contactConfirmSamples": 2,
