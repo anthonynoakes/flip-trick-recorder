@@ -308,7 +308,27 @@ p.center { display: block; }
   html.phone .turn { display: flex; }
   html.phone body { overflow: hidden; }
 }
-@media (prefers-reduced-motion: reduce) { .turnphone { animation: none; } }
+/* A heart just lost: drawn full over the empty one, it swells, shakes and drops away, and a "−1" floats up. */
+.icons.big { gap: 4px; }
+.heart { position: relative; display: inline-block; line-height: 0; }
+.heart .was { position: absolute; left: 0; top: 0; line-height: 0; opacity: 0; animation: heart-lost 1.3s ease-in both; transform-origin: 50% 60%; }
+.heart .minus { position: absolute; left: 50%; top: calc(100% + 2px); transform: translateX(-50%); color: var(--coral-light); font-size: 15px; font-weight: 700; line-height: 1; opacity: 0; pointer-events: none; animation: heart-minus 1.3s ease-out both; }
+@keyframes heart-lost {
+  0% { opacity: 1; transform: scale(1); }
+  18% { opacity: 1; transform: scale(1.7); }
+  28% { transform: scale(1.6) rotate(-14deg); }
+  38% { transform: scale(1.6) rotate(12deg); }
+  48% { transform: scale(1.5) rotate(-8deg); }
+  60% { opacity: 1; transform: scale(1.3) rotate(0deg); }
+  100% { opacity: 0; transform: translateY(22px) scale(0.5); }
+}
+@keyframes heart-minus {
+  0%, 15% { opacity: 0; transform: translate(-50%, -6px); }
+  30% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, 12px); }
+}
+@media (prefers-reduced-motion: reduce) { .turnphone { animation: none; } .heart .was, .heart .minus { animation: none; } }
 
 /* The phone's face, full screen, while it is in the air and just after the
    catch. Above everything, the turn-upright cover included: a flip can swing
