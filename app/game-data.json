@@ -1,6 +1,6 @@
 {
   "version": "0.3",
-  "note": "Runtime data for Daily Three and the journeys. Rules follow the app spec v0.1 and handoff/game-data.json. Every sensing and scoring number is a placeholder until recorded test flips set it, and so are the new tricks' star bars, demo times and wording (drafts in the spec's pattern). Each trick is a recipe (what the trick is, which drives the demo, the wording and the synthetic flips) plus optional checks (how strictly a flip is judged: scored, shown or off, with their own margins and window). The Hop and The Float have loose checks for new players; the Swift core and the fixtures judge the recipe alone. scoring.perTurn (3 December, from real half and full spins) loosens judging as a trick turns further: the turn margin is at least 15% of the turn (27° half, 54° full, 108° double), the wobble margin grows 20° and the 0.5 s cap 0.15 s for each turn past the first half. scoring.heightLimit (a test setting, 3 December) scales the highest a flip may go: the cap times the square root of the scale, so Double (2) is about 61 cm, 0.71 s, on a half turn. limits.dropBelowMeters is 25 cm since 3 December (15 cm before): real catches in the hand came down up to 20 cm below take-off.",
+  "note": "Runtime data for Daily Three and the journeys. Rules follow the app spec v0.1 and handoff/game-data.json. Every sensing and scoring number is a placeholder until recorded test flips set it, and so are the new tricks' star bars, demo times and wording (drafts in the spec's pattern). Each trick is a recipe (what the trick is, which drives the demo, the wording and the synthetic flips) plus optional checks (how strictly a flip is judged: scored, shown or off, with their own margins and window). The Hop and The Float have loose checks for new players; the Swift core and the fixtures judge the recipe alone. scoring.perTurn (3 December, from real half and full spins) loosens judging as a trick turns further: the turn margin is at least 15% of the turn (27° half, 54° full, 108° double), the wobble margin grows 20° and the 0.5 s cap 0.15 s for each turn past the first half. scoring.heightLimit (a test setting, 3 December) scales the highest a flip may go: the cap times the square root of the scale, so Double (2) is about 61 cm, 0.71 s, on a half turn. limits.dropBelowMeters is 25 cm since 3 December (15 cm before): real catches in the hand came down up to 20 cm below take-off. dailyThree.schedule (4 December) gives each date from 27 November to 14 December its own set, no two alike; a day's set shows only once that day comes, and a day once played keeps the tricks it was played with. Days outside the schedule play dailyThree.sets in turn.",
   "limits": {
     "hangTimeCapSeconds": 0.5,
     "minHangTimeSeconds": 0.1,
@@ -272,7 +272,27 @@
         "medium": "the-float",
         "hard": "half-spin"
       }
-    ]
+    ],
+    "schedule": {
+      "2026-11-27": { "easy": "the-hop", "medium": "half-spin", "hard": "full-flip" },
+      "2026-11-28": { "easy": "the-float", "medium": "still-hop", "hard": "double-spin" },
+      "2026-11-29": { "easy": "still-hop", "medium": "half-flip", "hard": "full-spin" },
+      "2026-11-30": { "easy": "the-hop", "medium": "the-float", "hard": "half-flip" },
+      "2026-12-01": { "easy": "half-spin", "medium": "full-spin", "hard": "double-flip" },
+      "2026-12-02": { "easy": "the-float", "medium": "half-flip", "hard": "double-spin" },
+      "2026-12-03": { "easy": "the-hop", "medium": "still-hop", "hard": "full-spin" },
+      "2026-12-04": { "easy": "the-hop", "medium": "the-float", "hard": "half-spin" },
+      "2026-12-05": { "easy": "still-hop", "medium": "full-spin", "hard": "full-flip" },
+      "2026-12-06": { "easy": "the-float", "medium": "half-spin", "hard": "half-flip" },
+      "2026-12-07": { "easy": "the-hop", "medium": "half-flip", "hard": "double-flip" },
+      "2026-12-08": { "easy": "half-spin", "medium": "still-hop", "hard": "double-spin" },
+      "2026-12-09": { "easy": "the-float", "medium": "full-spin", "hard": "full-flip" },
+      "2026-12-10": { "easy": "the-hop", "medium": "still-hop", "hard": "half-flip" },
+      "2026-12-11": { "easy": "still-hop", "medium": "half-spin", "hard": "double-flip" },
+      "2026-12-12": { "easy": "the-float", "medium": "half-spin", "hard": "full-spin" },
+      "2026-12-13": { "easy": "the-hop", "medium": "full-spin", "hard": "double-spin" },
+      "2026-12-14": { "easy": "half-spin", "medium": "half-flip", "hard": "full-flip" }
+    }
   },
   "journeys": {
     "note": "Three journeys, each with four stages and an exit test (app spec v0.1). Lives, stage totals and the exit test's tighter margins are placeholders. Trick picks follow the Hang Time example by position. Every stage plays its levels in the order listed (decided 30 November; the spec had stages 2 and 3 in any order). unlock: \"all\" opens every journey from the start, so all nine tricks can be played (decided 3 December); \"inOrder\" is the spec's rule, each journey opening after the one before is cleared. stageUnlock: \"all\" opens every stage of a journey too, so any stage can be played and cleared in any order and the journey is cleared once all five are (decided 3 December, for testing); \"inOrder\" is the spec's rule.",

@@ -31,7 +31,7 @@ Each trick says how strictly it's judged. The first ones are forgiving: The Hop 
 
 ## Daily Three
 
-Three tricks, easy, medium and hard, with three lives shared between them. Everyone gets the same set each day, and only your first go of the day counts.
+Three tricks, easy, medium and hard, with three lives shared between them. Everyone gets the same set each day, a different one every day, and a day's tricks only show once that day comes. Only your first go of the day counts.
 
 - **Streaks:** one for each difficulty. Pass that level and it grows; miss it, or skip a day, and it starts again.
 - **Practice:** once today's go is done, practice it as often as you like, and play any earlier day as practice. Practice never changes your history or your streaks.
