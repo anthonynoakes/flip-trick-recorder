@@ -79,6 +79,7 @@ p.center { display: block; }
 .bar i.on { background: var(--cyan); }
 .bar i.steady { background: var(--yellow); }
 
+.holddemo { display: flex; flex-direction: column; gap: 4px; }
 .sim { border: 2px dashed var(--dim); padding: 10px; display: flex; flex-direction: column; gap: 6px; }
 .chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .chip { border: 2px solid var(--divider); min-height: 36px; font-size: 12px; font-weight: 700; }
