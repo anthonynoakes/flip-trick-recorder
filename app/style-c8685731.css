@@ -80,6 +80,21 @@ p.center { display: block; }
 .bar i.steady { background: var(--yellow); }
 
 .holddemo { display: flex; flex-direction: column; gap: 4px; }
+/* HORSE */
+.horseboard { display: flex; flex-direction: column; gap: 8px; }
+.horserow { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border: 2px solid var(--divider); }
+.horserow.up { border-color: var(--cyan); }
+.horserow .name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.horserow .letters { display: flex; gap: 4px; }
+.horserow .letters i { font-style: normal; width: 26px; height: 30px; display: grid; place-items: center; font-weight: 700; border: 2px solid var(--dim); color: var(--dim); }
+.horserow .letters i.taken { background: var(--coral); border-color: var(--coral); color: var(--ground); }
+.field { display: flex; flex-direction: column; gap: 4px; margin: 6px 0; }
+.field input { font: inherit; padding: 10px; border: 2px solid var(--divider); background: transparent; color: var(--text); border-radius: 0; }
+.horse .card { display: flex; flex-direction: column; gap: 8px; }
+.horse button.measure { width: 100%; text-align: left; }
+.horse button.measure > span:first-child { flex: 1; }
+.horsenote .link-text { word-break: break-all; user-select: all; -webkit-user-select: all; }
+.meta.yellow { color: var(--yellow); }
 .sim { border: 2px dashed var(--dim); padding: 10px; display: flex; flex-direction: column; gap: 6px; }
 .chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .chip { border: 2px solid var(--divider); min-height: 36px; font-size: 12px; font-weight: 700; }

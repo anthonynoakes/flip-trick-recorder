@@ -49,6 +49,15 @@ Three journeys, all open from the start with every stage in them, so every trick
 
 Under Journeys on Home: no trick and no lives. Hold still, throw the phone any way you like, and catch it. The same screen then plays your throw back in slow motion and tells you what it was: how many flips, spins and rolls (to the half turn), how far it turned about each axis, how long it was in the air and how high it went, a catch grade in stars (from where it came down, how far below where it left, and how flat it landed), and the trick it comes closest to. Your last 30 throws are kept on the phone. It's there to find out which throws are fun and doable, so they can become new tricks.
 
+## HORSE
+
+Two players, under Free throw on Home. Take turns setting a trick: pick any trick in the game and land it, and the other player has to match it with as many stars or more, or take a letter. Keep setting until you miss. Spell HORSE and you lose.
+
+- **Play on this phone:** pass the phone between you. The game says whose turn it is.
+- **Play by link:** after each throw, send the game to the other player in a message. They open the link and take their turn on their own phone, then send it back. Each phone only plays its own side.
+
+A throw that goes too high doesn't count: go again.
+
 ## The art
 
 Everything is drawn by the game's own code: one phone character, its face set by two dials (mood and surprise), a small set of colours and 17 pixel icons. The full art kit, with where each piece comes from, is in [docs/art-kit](docs/art-kit/README.md).
