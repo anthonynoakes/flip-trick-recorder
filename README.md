@@ -45,6 +45,10 @@ Three journeys, all open from the start with every stage in them, so every trick
 
 ![The journeys, the Hang Time journey, a stage and a cleared stage](docs/screens/journeys.png)
 
+## Free throw
+
+Under Journeys on Home: no trick and no lives. Hold still, throw the phone any way you like, and catch it. The same screen then plays your throw back in slow motion and tells you what it was: how many flips, spins and rolls (to the half turn), how far it turned about each axis, how long it was in the air and how high it went, a catch grade in stars (from where it came down, how far below where it left, and how flat it landed), and the trick it comes closest to. Your last 30 throws are kept on the phone. It's there to find out which throws are fun and doable, so they can become new tricks.
+
 ## The art
 
 Everything is drawn by the game's own code: one phone character, its face set by two dials (mood and surprise), a small set of colours and 17 pixel icons. The full art kit, with where each piece comes from, is in [docs/art-kit](docs/art-kit/README.md).
