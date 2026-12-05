@@ -315,7 +315,8 @@
           "half-spin",
           "full-spin",
           "double-spin"
-        ]
+        ],
+        "stageChecks": { "1": { "stillness": { "mode": "shown" }, "caught": { "mode": "shown" }, "catchSpot": { "mode": "off" } } }
       },
       {
         "id": "flips",
@@ -324,7 +325,8 @@
           "half-flip",
           "full-flip",
           "double-flip"
-        ]
+        ],
+        "stageChecks": { "1": { "stillness": { "mode": "shown" }, "caught": { "mode": "shown" }, "catchSpot": { "mode": "off" } } }
       }
     ],
     "stages": [
