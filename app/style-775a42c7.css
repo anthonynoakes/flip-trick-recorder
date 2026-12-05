@@ -397,3 +397,14 @@ html:has(.screen.pinned), html:has(.screen.pinned) body { height: 100%; overflow
 .screen.home .pinhead { padding-bottom: 8px; }
 .screen.home .scroll { gap: 12px; }
 
+
+/* Calibrate motion: the live phone, then the steps with a progress bar */
+.calibrate .scroll { display: flex; flex-direction: column; gap: 12px; }
+#axes-panel { display: flex; flex-direction: column; gap: 10px; }
+.axstep { align-items: flex-start; }
+.axstep .stepicon { width: 32px; height: 32px; font-weight: 700; }
+.axstep.now .stepicon { border-color: var(--cyan); color: var(--cyan); }
+.axstep.done { color: var(--text-2); }
+.axstep.done .stepicon { border-color: var(--yellow); color: var(--yellow); }
+.axstep.todo { opacity: 0.55; }
+.axbar { margin: 4px 0; }
