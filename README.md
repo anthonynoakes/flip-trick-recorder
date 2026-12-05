@@ -41,13 +41,19 @@ Three tricks, easy, medium and hard, with three lives shared between them. Every
 
 ## Journeys
 
-Three journeys: **Hang Time** (The Hop, The Float, Still Hop), **Spins** (Half, Full and Double Spin) and **Flips** (Half, Full and Double Flip). Each has four stages and an exit test with tighter margins. Clear a stage to open the next, and pass the exit test to open the next journey. Any stage you've cleared can be replayed from the start; it keeps your best go, most stars first, then most lives left.
+Three journeys: **Hang Time** (The Hop, The Float, Still Hop), **Spins** (Half, Full and Double Spin) and **Flips** (Half, Full and Double Flip). Each has four stages and an exit test with tighter margins. Clear a stage to open the next, and pass the exit test to open the next journey. In stage 1 of Spins and Flips, only the turn is judged: get the spin or flip right and it counts, wherever and however flat you catch it. Any stage you've cleared can be replayed from the start; it keeps your best go, most stars first, then most lives left.
 
 ![The journeys, the Hang Time journey, a stage and a cleared stage](docs/screens/journeys.png)
 
 ## Free throw
 
 Under Journeys on Home: no trick and no lives. Hold still, throw the phone any way you like, and catch it. The same screen then plays your throw back in slow motion and tells you what it was: how many flips, spins and rolls (to the half turn), how far it turned about each axis, how long it was in the air and how high it went, a catch grade in stars (from where it came down, how far below where it left, and how flat it landed), and the trick it comes closest to. Your last 30 throws are kept on the phone. It's there to find out which throws are fun and doable, so they can become new tricks.
+
+## Flip-o-dex
+
+Your collection of tricks, on Home under Journeys. Every trick in the game has a number and a place, but you only see the ones you've found: land a trick clean, in any mode (Daily Three, practice, journeys, HORSE, or a free throw that lands clean as a trick), and it lights up with its own demo, your best stars, how many times you've landed it and when you first did. The rest stay dark silhouettes marked ???, with a hint of where to find them.
+
+![The flip-o-dex, a found trick and one not found yet](docs/screens/flip-o-dex.png)
 
 ## HORSE
 

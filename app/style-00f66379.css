@@ -80,6 +80,24 @@ p.center { display: block; }
 .bar i.steady { background: var(--yellow); }
 
 .holddemo { display: flex; flex-direction: column; gap: 4px; }
+/* the flip-o-dex */
+.dexcard .pips { display: flex; gap: 4px; }
+.dexcard .pips i { width: 10px; height: 10px; background: var(--divider); }
+.dexcard .pips i.done { background: var(--yellow); }
+.dexrow { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+.dexgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.dextile { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px 10px; border: 2px solid var(--divider); background: var(--card); color: var(--text); font: inherit; text-align: center; }
+.dextile .num { align-self: flex-start; font-size: 11px; color: var(--dim); }
+.dextile canvas { width: 100%; }
+.dextile b { font-size: 13px; line-height: 1.2; min-height: 2.4em; display: flex; align-items: center; }
+.dextile.unknown { border-style: dashed; }
+.dextile.unknown b, .dextile.unknown .num { color: var(--dim); }
+.unknown canvas { filter: brightness(0); opacity: 0.45; }
+.dexhero { display: flex; flex-direction: column; align-items: stretch; }
+.dexnew { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 2px solid var(--yellow); color: var(--yellow); font-weight: 700; }
+@media (prefers-reduced-motion: no-preference) { .dexnew { animation: dex-new 0.6s ease-out 1; } }
+@keyframes dex-new { from { transform: scale(0.92); opacity: 0; } to { transform: none; opacity: 1; } }
+
 /* HORSE */
 .horseboard { display: flex; flex-direction: column; gap: 8px; }
 .horserow { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border: 2px solid var(--divider); }
