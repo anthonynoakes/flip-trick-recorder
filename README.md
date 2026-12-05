@@ -41,7 +41,7 @@ Three tricks, easy, medium and hard, with three lives shared between them. Every
 
 ## Journeys
 
-Three journeys, all open from the start with every stage in them, so every trick and stage can be played: **Hang Time** (The Hop, The Float, Still Hop), **Spins** (Half, Full and Double Spin) and **Flips** (Half, Full and Double Flip). Each has four stages and an exit test with tighter margins, played in any order; a journey is cleared once all five are, and then you move on to the next journey you haven't cleared. Any stage you've cleared can be replayed from the start; it keeps your best go, most stars first, then most lives left.
+Three journeys: **Hang Time** (The Hop, The Float, Still Hop), **Spins** (Half, Full and Double Spin) and **Flips** (Half, Full and Double Flip). Each has four stages and an exit test with tighter margins. Clear a stage to open the next, and pass the exit test to open the next journey. Any stage you've cleared can be replayed from the start; it keeps your best go, most stars first, then most lives left.
 
 ![The journeys, the Hang Time journey, a stage and a cleared stage](docs/screens/journeys.png)
 
@@ -111,7 +111,7 @@ npm run e2e            # browser tests against the build
 npm run publish-site   # copy the build and pictures into ../../flip-trick-recorder
 ```
 
-To play it on a computer, use Chrome's device mode (a phone size, with touch) and reload: the game only runs on phones. On the hold-still screen, **Test: simulate a flip** plays synthetic flips through the real detector, so every screen can be reached without moving a phone. Real motion needs a phone and HTTPS, which this site provides.
+To play it on a computer, use Chrome's device mode (a phone size, with touch) and reload: the game only runs on phones. Turn on **Developer tools** in Settings for the test build's extras: every journey open, test settings and links, and on the hold-still screen, **Test: simulate a flip** plays synthetic flips through the real detector, so every screen can be reached without moving a phone. Real motion needs a phone and HTTPS, which this site provides.
 
 **Publishing:** after `npm run publish-site`, review the changes here, then commit and push; Pages deploys in about a minute. Every file is named by its content hash, so phones pick up a deploy on their next reload, and the build time at the foot of Settings shows which build a phone is running.
 
