@@ -1,6 +1,6 @@
 {
   "version": "0.3",
-  "note": "Runtime data for Daily Three and the journeys. Rules follow the app spec v0.1 and handoff/game-data.json. Every sensing and scoring number is a placeholder until recorded test flips set it, and so are the new tricks' star bars, demo times and wording (drafts in the spec's pattern). Each trick is a recipe (what the trick is, which drives the demo, the wording and the synthetic flips) plus optional checks (how strictly a flip is judged: scored, shown or off, with their own margins and window). The Hop and The Float have loose checks for new players; the Swift core and the fixtures judge the recipe alone. scoring.perTurn (3 December, from real half and full spins) loosens judging as a trick turns further: the turn margin is at least 15% of the turn (27° half, 54° full, 108° double), the wobble margin grows 20° and the 0.5 s cap 0.15 s for each turn past the first half. scoring.heightLimit (a test setting, 3 December) scales the highest a flip may go: the cap times the square root of the scale, so Double (2) is about 61 cm, 0.71 s, on a half turn. limits.dropBelowMeters is 25 cm since 3 December (15 cm before): real catches in the hand came down up to 20 cm below take-off. dailyThree.schedule (4 December) gives each date from 27 November to 14 December its own set, no two alike; a day's set shows only once that day comes, and a day once played keeps the tricks it was played with. Days outside the schedule play dailyThree.sets in turn.",
+  "note": "Runtime data for Daily Three and the journeys. Rules follow the app spec v0.1 and handoff/game-data.json. Every sensing and scoring number is a placeholder until recorded test flips set it, and so are the new tricks' star bars, demo times and wording (drafts in the spec's pattern). Each trick is a recipe (what the trick is, which drives the demo, the wording and the synthetic flips) plus optional checks (how strictly a flip is judged: scored, shown or off, with their own margins and window). The Hop and The Float have loose checks for new players; the Swift core and the fixtures judge the recipe alone. scoring.perTurn (3 December, from real half and full spins) loosens judging as a trick turns further: the turn margin is at least 15% of the turn (27° half, 54° full, 108° double), the wobble margin grows 20° and the 0.5 s cap 0.15 s for each turn past the first half. scoring.heightLimit (a test setting, 3 December) scales the highest a flip may go: the cap times the square root of the scale, so Double (2) is about 61 cm, 0.71 s, on a half turn. limits.dropBelowMeters is 25 cm since 3 December (15 cm before): real catches in the hand came down up to 20 cm below take-off. dailyThree.schedule (4 December) gives each date from 27 November to 14 December its own set, no two alike; a day's set shows only once that day comes, and a day once played keeps the tricks it was played with. Days outside the schedule play dailyThree.sets in turn. The spins (5 December) come both ways round, each its own trick: ids without -left are clockwise, the way the recorded spins turned (so those tricks keep their finds, bests and history), and -left ids are counterclockwise. A spin is judged on its turn, the right way round, and on not being caught face down: no wobble or catch-spot check. Star bars are as before: 2 on the half spins, 1 on the rest. Turned the wrong way, it is not quite.",
   "limits": {
     "hangTimeCapSeconds": 0.5,
     "minHangTimeSeconds": 0.1,
@@ -162,54 +162,267 @@
     },
     {
       "id": "half-spin",
-      "name": "Half Spin",
+      "name": "Half Spin Right",
       "family": "spin",
       "rotation": {
         "axis": "flat",
         "degrees": 180
       },
+      "direction": "clockwise",
       "hangTime": null,
       "caught": "screenUp",
       "catchZone": true,
       "starBar": 2,
       "demoHangTimeSeconds": 0.35,
-      "prompt": "Half Spin: a low flat half turn, caught screen up, right where it left your hand.",
-      "airCaption": "a flat half turn",
-      "recipeLine": "Flat 180° · caught screen up"
+      "prompt": "Half Spin Right: a low flat half turn to the right (clockwise), caught any way but face down.",
+      "airCaption": "a flat half turn to the right",
+      "recipeLine": "Flat 180° clockwise · not face down",
+      "checks": {
+        "stillness": {
+          "mode": "off"
+        },
+        "caught": {
+          "mode": "scored",
+          "accept": [
+            "screenUp",
+            "onEdge"
+          ]
+        },
+        "catchSpot": {
+          "mode": "off"
+        }
+      }
+    },
+    {
+      "id": "half-spin-left",
+      "name": "Half Spin Left",
+      "family": "spin",
+      "rotation": {
+        "axis": "flat",
+        "degrees": 180
+      },
+      "direction": "counterclockwise",
+      "hangTime": null,
+      "caught": "screenUp",
+      "catchZone": true,
+      "starBar": 2,
+      "demoHangTimeSeconds": 0.35,
+      "prompt": "Half Spin Left: a low flat half turn to the left (counterclockwise), caught any way but face down.",
+      "airCaption": "a flat half turn to the left",
+      "recipeLine": "Flat 180° counterclockwise · not face down",
+      "checks": {
+        "stillness": {
+          "mode": "off"
+        },
+        "caught": {
+          "mode": "scored",
+          "accept": [
+            "screenUp",
+            "onEdge"
+          ]
+        },
+        "catchSpot": {
+          "mode": "off"
+        }
+      }
     },
     {
       "id": "full-spin",
-      "name": "Full Spin",
+      "name": "Full Spin Right",
       "family": "spin",
       "rotation": {
         "axis": "flat",
         "degrees": 360
       },
+      "direction": "clockwise",
       "hangTime": null,
       "caught": "screenUp",
       "catchZone": true,
       "starBar": 1,
       "demoHangTimeSeconds": 0.4,
-      "prompt": "Full Spin: a low flat full turn, caught screen up, right where it left your hand.",
-      "airCaption": "a flat full turn",
-      "recipeLine": "Flat 360° · caught screen up"
+      "prompt": "Full Spin Right: a low flat full turn to the right (clockwise), caught any way but face down.",
+      "airCaption": "a flat full turn to the right",
+      "recipeLine": "Flat 360° clockwise · not face down",
+      "checks": {
+        "stillness": {
+          "mode": "off"
+        },
+        "caught": {
+          "mode": "scored",
+          "accept": [
+            "screenUp",
+            "onEdge"
+          ]
+        },
+        "catchSpot": {
+          "mode": "off"
+        }
+      }
+    },
+    {
+      "id": "full-spin-left",
+      "name": "Full Spin Left",
+      "family": "spin",
+      "rotation": {
+        "axis": "flat",
+        "degrees": 360
+      },
+      "direction": "counterclockwise",
+      "hangTime": null,
+      "caught": "screenUp",
+      "catchZone": true,
+      "starBar": 1,
+      "demoHangTimeSeconds": 0.4,
+      "prompt": "Full Spin Left: a low flat full turn to the left (counterclockwise), caught any way but face down.",
+      "airCaption": "a flat full turn to the left",
+      "recipeLine": "Flat 360° counterclockwise · not face down",
+      "checks": {
+        "stillness": {
+          "mode": "off"
+        },
+        "caught": {
+          "mode": "scored",
+          "accept": [
+            "screenUp",
+            "onEdge"
+          ]
+        },
+        "catchSpot": {
+          "mode": "off"
+        }
+      }
+    },
+    {
+      "id": "one-and-a-half-spin",
+      "name": "1½ Spin Right",
+      "family": "spin",
+      "rotation": {
+        "axis": "flat",
+        "degrees": 540
+      },
+      "direction": "clockwise",
+      "hangTime": null,
+      "caught": "screenUp",
+      "catchZone": true,
+      "starBar": 1,
+      "demoHangTimeSeconds": 0.43,
+      "prompt": "1½ Spin Right: one and a half low flat turns to the right (clockwise), caught any way but face down.",
+      "airCaption": "one and a half flat turns to the right",
+      "recipeLine": "Flat 540° clockwise · not face down",
+      "checks": {
+        "stillness": {
+          "mode": "off"
+        },
+        "caught": {
+          "mode": "scored",
+          "accept": [
+            "screenUp",
+            "onEdge"
+          ]
+        },
+        "catchSpot": {
+          "mode": "off"
+        }
+      }
+    },
+    {
+      "id": "one-and-a-half-spin-left",
+      "name": "1½ Spin Left",
+      "family": "spin",
+      "rotation": {
+        "axis": "flat",
+        "degrees": 540
+      },
+      "direction": "counterclockwise",
+      "hangTime": null,
+      "caught": "screenUp",
+      "catchZone": true,
+      "starBar": 1,
+      "demoHangTimeSeconds": 0.43,
+      "prompt": "1½ Spin Left: one and a half low flat turns to the left (counterclockwise), caught any way but face down.",
+      "airCaption": "one and a half flat turns to the left",
+      "recipeLine": "Flat 540° counterclockwise · not face down",
+      "checks": {
+        "stillness": {
+          "mode": "off"
+        },
+        "caught": {
+          "mode": "scored",
+          "accept": [
+            "screenUp",
+            "onEdge"
+          ]
+        },
+        "catchSpot": {
+          "mode": "off"
+        }
+      }
     },
     {
       "id": "double-spin",
-      "name": "Double Spin",
+      "name": "Double Spin Right",
       "family": "spin",
       "rotation": {
         "axis": "flat",
         "degrees": 720
       },
+      "direction": "clockwise",
       "hangTime": null,
       "caught": "screenUp",
       "catchZone": true,
       "starBar": 1,
       "demoHangTimeSeconds": 0.45,
-      "prompt": "Double Spin: two low flat turns, caught screen up, right where it left your hand.",
-      "airCaption": "two flat turns",
-      "recipeLine": "Flat 720° · caught screen up"
+      "prompt": "Double Spin Right: two low flat turns to the right (clockwise), caught any way but face down.",
+      "airCaption": "two flat turns to the right",
+      "recipeLine": "Flat 720° clockwise · not face down",
+      "checks": {
+        "stillness": {
+          "mode": "off"
+        },
+        "caught": {
+          "mode": "scored",
+          "accept": [
+            "screenUp",
+            "onEdge"
+          ]
+        },
+        "catchSpot": {
+          "mode": "off"
+        }
+      }
+    },
+    {
+      "id": "double-spin-left",
+      "name": "Double Spin Left",
+      "family": "spin",
+      "rotation": {
+        "axis": "flat",
+        "degrees": 720
+      },
+      "direction": "counterclockwise",
+      "hangTime": null,
+      "caught": "screenUp",
+      "catchZone": true,
+      "starBar": 1,
+      "demoHangTimeSeconds": 0.45,
+      "prompt": "Double Spin Left: two low flat turns to the left (counterclockwise), caught any way but face down.",
+      "airCaption": "two flat turns to the left",
+      "recipeLine": "Flat 720° counterclockwise · not face down",
+      "checks": {
+        "stillness": {
+          "mode": "off"
+        },
+        "caught": {
+          "mode": "scored",
+          "accept": [
+            "screenUp",
+            "onEdge"
+          ]
+        },
+        "catchSpot": {
+          "mode": "off"
+        }
+      }
     },
     {
       "id": "half-flip",
@@ -295,7 +508,7 @@
     }
   },
   "journeys": {
-    "note": "Three journeys, each with four stages and an exit test (app spec v0.1). Lives, stage totals and the exit test's tighter margins are placeholders. Trick picks follow the Hang Time example by position. Every stage plays its levels in the order listed (decided 30 November; the spec had stages 2 and 3 in any order). unlock: \"all\" opens every journey from the start, so all nine tricks can be played (decided 3 December); \"inOrder\" is the spec's rule, each journey opening after the one before is cleared. stageUnlock: \"all\" opens every stage of a journey too, so any stage can be played and cleared in any order and the journey is cleared once all five are (decided 3 December, for testing); \"inOrder\" is the spec's rule.",
+    "note": "Three journeys, each with four stages and an exit test (app spec v0.1). Lives, stage totals and the exit test's tighter margins are placeholders. Trick picks follow the Hang Time example by position. Every stage plays its levels in the order listed (decided 30 November; the spec had stages 2 and 3 in any order). unlock: \"all\" opens every journey from the start, so every trick can be played (decided 3 December); \"inOrder\" is the spec's rule, each journey opening after the one before is cleared. stageUnlock: \"all\" opens every stage of a journey too, so any stage can be played and cleared in any order and the journey is cleared once all five are (decided 3 December, for testing); \"inOrder\" is the spec's rule. stageTricks gives a stage its own tricks, one per level, in place of the journey's first ones: Spins ramps through all eight spins (5 December), half spins first and the double spins only in the exit test, and judges every stage as the spins are judged. stageChecks loosens a stage: Flips' stage 1 scores the turn alone.",
     "unlock": "inOrder",
     "stageUnlock": "inOrder",
     "list": [
@@ -311,12 +524,14 @@
       {
         "id": "spins",
         "name": "Spins",
-        "tricks": [
-          "half-spin",
-          "full-spin",
-          "double-spin"
-        ],
-        "stageChecks": { "1": { "stillness": { "mode": "shown" }, "caught": { "mode": "shown" }, "catchSpot": { "mode": "off" } } }
+        "tricks": ["half-spin", "half-spin-left", "full-spin", "full-spin-left", "one-and-a-half-spin", "one-and-a-half-spin-left", "double-spin", "double-spin-left"],
+        "stageTricks": {
+          "1": ["half-spin"],
+          "2": ["half-spin-left", "full-spin"],
+          "3": ["full-spin-left", "one-and-a-half-spin", "one-and-a-half-spin-left"],
+          "4": ["half-spin", "full-spin-left", "one-and-a-half-spin"],
+          "exit": ["one-and-a-half-spin-left", "double-spin", "double-spin-left"]
+        }
       },
       {
         "id": "flips",

@@ -41,7 +41,7 @@ Three tricks, easy, medium and hard, with three lives shared between them. Every
 
 ## Journeys
 
-Three journeys: **Hang Time** (The Hop, The Float, Still Hop), **Spins** (Half, Full and Double Spin) and **Flips** (Half, Full and Double Flip). Each has four stages and an exit test with tighter margins. Clear a stage to open the next, and pass the exit test to open the next journey. In stage 1 of Spins and Flips, only the turn is judged: get the spin or flip right and it counts, wherever and however flat you catch it. Any stage you've cleared can be replayed from the start; it keeps your best go, most stars first, then most lives left.
+Three journeys: **Hang Time** (The Hop, The Float, Still Hop), **Spins** (Half, Full, 1½ and Double Spin, each to the right and to the left) and **Flips** (Half, Full and Double Flip). Each has four stages and an exit test with tighter margins. Clear a stage to open the next, and pass the exit test to open the next journey. Spins works up through all eight spins, half spins first and the doubles in the exit test. A spin is judged on its turn alone: spin it the right way, the right amount, and it counts wherever you catch it, as long as it isn't face down. In stage 1 of Flips, only the turn is judged too. Any stage you've cleared can be replayed from the start; it keeps your best go, most stars first, then most lives left.
 
 ![The journeys, the Hang Time journey, a stage and a cleared stage](docs/screens/journeys.png)
 
