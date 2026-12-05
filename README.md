@@ -22,7 +22,7 @@ Each trick says how strictly it's judged. The first ones are forgiving: The Hop 
 | Result | What it means |
 | --- | --- |
 | Clean catch | One to three stars. The level is passed. |
-| Under the star bar | Caught clean, but short of the stars this trick needs. No life lost; go again. |
+| Under the star bar | Caught clean, but short of the stars this trick needs. No life lost; go again. (For now every trick needs just one star, so you won't see this one.) |
 | Not quite | Something was off: the turn, the hang time, a wobble, a drift, or the side it landed on. Costs a life. |
 | Missed catch | Dropped, or caught too hard. Costs a life. |
 | Too high to count | Over the line. No stars, and no life lost: height never scores. |

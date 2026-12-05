@@ -1,6 +1,6 @@
 {
   "version": "0.3",
-  "note": "Runtime data for Daily Three and the journeys. Rules follow the app spec v0.1 and handoff/game-data.json. Every sensing and scoring number is a placeholder until recorded test flips set it, and so are the new tricks' star bars, demo times and wording (drafts in the spec's pattern). Each trick is a recipe (what the trick is, which drives the demo, the wording and the synthetic flips) plus optional checks (how strictly a flip is judged: scored, shown or off, with their own margins and window). The Hop and The Float have loose checks for new players; the Swift core and the fixtures judge the recipe alone. scoring.perTurn (3 December, from real half and full spins) loosens judging as a trick turns further: the turn margin is at least 15% of the turn (27° half, 54° full, 108° double), the wobble margin grows 20° and the 0.5 s cap 0.15 s for each turn past the first half. scoring.heightLimit (a test setting, 3 December) scales the highest a flip may go: the cap times the square root of the scale, so Double (2) is about 61 cm, 0.71 s, on a half turn. limits.dropBelowMeters is 25 cm since 3 December (15 cm before): real catches in the hand came down up to 20 cm below take-off. dailyThree.schedule (4 December) gives each date from 27 November to 14 December its own set, no two alike; a day's set shows only once that day comes, and a day once played keeps the tricks it was played with. Days outside the schedule play dailyThree.sets in turn. The spins (5 December) come both ways round, each its own trick: ids without -left are clockwise, the way the recorded spins turned (so those tricks keep their finds, bests and history), and -left ids are counterclockwise. A spin is judged on its turn, the right way round, and on not being caught face down: no wobble or catch-spot check. Star bars are as before: 2 on the half spins, 1 on the rest. Turned the wrong way, it is not quite.",
+  "note": "Runtime data for Daily Three and the journeys. Rules follow the app spec v0.1 and handoff/game-data.json. Every sensing and scoring number is a placeholder until recorded test flips set it, and so are the new tricks' star bars, demo times and wording (drafts in the spec's pattern). Each trick is a recipe (what the trick is, which drives the demo, the wording and the synthetic flips) plus optional checks (how strictly a flip is judged: scored, shown or off, with their own margins and window). The Hop and The Float have loose checks for new players; the Swift core and the fixtures judge the recipe alone. scoring.perTurn (3 December, from real half and full spins) loosens judging as a trick turns further: the turn margin is at least 15% of the turn (27° half, 54° full, 108° double), the wobble margin grows 20° and the 0.5 s cap 0.15 s for each turn past the first half. scoring.heightLimit (a test setting, 3 December) scales the highest a flip may go: the cap times the square root of the scale, so Double (2) is about 61 cm, 0.71 s, on a half turn. limits.dropBelowMeters is 25 cm since 3 December (15 cm before): real catches in the hand came down up to 20 cm below take-off. dailyThree.schedule (4 December) gives each date from 27 November to 14 December its own set, no two alike; a day's set shows only once that day comes, and a day once played keeps the tricks it was played with. Days outside the schedule play dailyThree.sets in turn. The spins (5 December) come both ways round, each its own trick: ids without -left are clockwise, the way the recorded spins turned (so those tricks keep their finds, bests and history), and -left ids are counterclockwise. A spin is judged on its turn, the right way round, and on not being caught face down: no wobble or catch-spot check. Every star requirement is at its lowest for now (5 December, to be raised later): a star bar of 1 on every trick (the half spins had 2), and stage totals of one star a level (3 of 9; stage 4 had 6, the exit test 7). Turned the wrong way, it is not quite.",
   "limits": {
     "hangTimeCapSeconds": 0.5,
     "minHangTimeSeconds": 0.1,
@@ -172,7 +172,7 @@
       "hangTime": null,
       "caught": "screenUp",
       "catchZone": true,
-      "starBar": 2,
+      "starBar": 1,
       "demoHangTimeSeconds": 0.35,
       "prompt": "Half Spin Right: a low flat half turn to the right (clockwise), caught any way but face down.",
       "airCaption": "a flat half turn to the right",
@@ -205,7 +205,7 @@
       "hangTime": null,
       "caught": "screenUp",
       "catchZone": true,
-      "starBar": 2,
+      "starBar": 1,
       "demoHangTimeSeconds": 0.35,
       "prompt": "Half Spin Left: a low flat half turn to the left (counterclockwise), caught any way but face down.",
       "airCaption": "a flat half turn to the left",
@@ -574,7 +574,7 @@
         "levels": 3,
         "order": "fixed",
         "lives": 2,
-        "stageTotal": 6,
+        "stageTotal": 3,
         "marginScale": 1.0
       },
       {
@@ -582,7 +582,7 @@
         "levels": 3,
         "order": "fixed",
         "lives": 2,
-        "stageTotal": 7,
+        "stageTotal": 3,
         "marginScale": 0.75
       }
     ]
