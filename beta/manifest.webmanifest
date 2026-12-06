@@ -1,0 +1,29 @@
+{
+  "name": "Flip Trick beta",
+  "short_name": "Flip beta",
+  "description": "The beta: the new flip screen. Small flips, soft catches. A daily set of three tricks and three journeys.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1B1247",
+  "theme_color": "#1B1247",
+  "icons": [
+    {
+      "src": "../app/icons/icon-192.png?v=e734ba96",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "../app/icons/icon-512.png?v=ac75ef19",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "../app/icons/icon-maskable-512.png?v=3ee5f1df",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

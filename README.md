@@ -6,6 +6,8 @@
 
 This is an early test build. Tricks, star bars and wording are still being tuned.
 
+**Try the new flip screen (beta):** https://anthonynoakes.github.io/flip-trick-recorder/beta/, or turn on **Beta: new flip screen** in the game's Settings. [What's in it](#the-beta-a-new-flip-screen).
+
 ![The loading flip, the safe-play screen, and Home with today's three tricks](docs/screens/first-run.png)
 
 ## How a flip works
@@ -28,6 +30,19 @@ Each trick says how strictly it's judged. The first ones are forgiving: The Hop 
 | Too high to count | Over the line. No stars, and no life lost: height never scores. |
 
 ![Under the star bar, not quite, a missed catch, too high, and the day's result](docs/screens/results.png)
+
+## The beta: a new flip screen
+
+A new take on Hold still and the results, built to make three things plain: which flip is up, what it asks for, and what missed. It's the same game with the same tricks and scoring, and the screens above are still what you get unless you ask for the beta.
+
+- **What it asks.** Every flip asks for three things, shown as three rows: **Turn**, **Height** and **Catch**. A strip above them shows the levels of the set, and only the one to play now is yellow.
+- **Three steps.** Hold still reads as "lay it flat", "hold still", then "flip when ready". On this screen, yellow only ever means ready.
+- **What missed.** After the flip, the same three rows come back with how each went. A row that missed is marked, and the one that decided the result opens with a gauge: your reading against what counts, and a tip for next time. A clean catch says which row cost a star.
+- **Details.** Before or after a flip, Details draws it from the side under the height line, with every number: how much turn counts, how high the line is, and how close to the take-off spot the catch has to be.
+
+**To try it,** open https://anthonynoakes.github.io/flip-trick-recorder/beta/, where it's always on. Or turn on **Settings → Beta: new flip screen** in the game: that's the way to try it in the Home Screen app, which keeps its progress. Turn the switch off to go back. The demo, HORSE and Free throw are unchanged for now.
+
+![The beta: what a flip asks for, flip when ready, a clean catch, not quite, and the details](docs/screens/beta.png)
 
 ## Daily Three
 
@@ -102,7 +117,7 @@ Open **Settings → Install as app**. In Chrome it opens the browser's install p
 
 ## For developers
 
-This repository holds only the built site, which GitHub Pages serves: `app/` (the game), `recorder/` (a sensor recorder for tuning the detector), `index.html` (links to both) and the README's pictures in `docs/`. Don't edit the site files here: they are replaced on every publish.
+This repository holds only the built site, which GitHub Pages serves: `app/` (the game), `beta/` (the same game, from the same files, with the beta's flip screen on), `recorder/` (a sensor recorder for tuning the detector), `index.html` (links to them) and the README's pictures in `docs/`. Don't edit the site files here: they are replaced on every publish.
 
 The source is the private repository [anthonynoakes/flip-trick](https://github.com/anthonynoakes/flip-trick): ask its owner for access. It holds the shared TypeScript core and the web game, the iPhone app, the game data, the test recordings, the art kit and the tools, and its README starts from a fresh clone. In short, with Node 22.18 or later and Google Chrome:
 
