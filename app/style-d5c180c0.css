@@ -376,6 +376,20 @@ p.center { display: block; }
    The page itself doesn't scroll or bounce, so the heading never moves. */
 html:has(.screen.pinned), html:has(.screen.pinned) body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 .screen.pinned { height: 100dvh; min-height: 0; padding: 0; gap: 0; }
+/* Opened from the Home Screen, an iPhone starts the app one status bar short:
+   the page now sits under the status bar (viewport-fit=cover, black-translucent)
+   but is told a height without it, so a strip that tall stays empty at the
+   bottom, under every screen's next action (seen on 5 December: 59 px of 852).
+   iOS grows the app to the whole screen when the page's root is taller than
+   that, within about a second of opening, behind the loading screen. So here
+   the root is 100vh, the whole screen, from the first paint. The screens keep
+   100dvh, the height really in use, so nothing is cut off on a phone that
+   doesn't grow. This is not documented by Apple; it was measured on iOS 18 in
+   github.com/LivingSparks10/ios-pwa-status-bar-gap. In a browser tab the root
+   keeps its own height: 100vh there can run under the toolbars. */
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  html, body, html:has(.screen.pinned), html:has(.screen.pinned) body { height: 100vh; }
+}
 .pinhead { flex: none; display: flex; flex-direction: column; gap: 16px; background: var(--ground);
   padding: calc(env(safe-area-inset-top) + 16px) 28px 12px; border-bottom: 2px solid transparent; transition: border-color 0.15s; }
 .pinhead.scrolled { border-bottom-color: var(--divider); }
@@ -412,6 +426,9 @@ html:has(.screen.pinned), html:has(.screen.pinned) body { height: 100%; overflow
 /* The beta's flip screen (beta.ts): the set strip, the recipe card, Hold still
    as three steps, the verdict, and the details page. */
 .pinned.beta > .scroll { gap: 12px; }
+/* Under the beta's next action, only the room the phone itself keeps (the Home
+   indicator), not a margin on top of it (asked for on 5 December). */
+.pinned.beta .pinfoot { padding-bottom: max(env(safe-area-inset-bottom), 12px); }
 /* The set strip: which level is up. Only the one to play now is yellow. */
 .b-strip { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
 .b-tile { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 7px 8px 8px; border: 2px solid var(--divider); background: var(--card); }
