@@ -1050,5 +1050,53 @@
         "marginScale": 0.75
       }
     ]
+  },
+  "story": {
+    "note": "Journeys as a story: one road per chapter, climbing from docking station to docking station (design canvas 'journey story mode', 6 December). To change the game, edit this list and nothing else: add a chapter to chapters, a section to a chapter's sections, or a level to a section's levels, in the order they are played. A level is a trick id, or { trick, name, starBar, marginScale, checks, starsToEnter }: name is the level's own name; starBar the fewest stars to pass (over the trick's own); marginScale a scale on every margin (under 1 is tighter: a harder version); checks go over the trick's own; starsToEnter is the stars the player must hold in the chapter before the level opens (shown only when they reach it). A section may have its own lives. lives is what every other section starts with, recharged at each docking station. unlock: \"inOrder\" opens each chapter when the one before is finished; \"all\" opens every chapter from the start. scenery picks what the map draws beside the road (hills, clouds, space, mix). Every number here is a placeholder until it has been played.",
+    "lives": 3,
+    "unlock": "inOrder",
+    "chapters": [
+      {
+        "id": "hang-time",
+        "name": "Hang Time",
+        "scenery": "hills",
+        "sections": [
+          { "levels": ["the-hop", "the-float", "still-hop"] },
+          { "levels": [{"trick": "the-hop", "starBar": 2}, {"trick": "the-float", "starBar": 2}, {"trick": "still-hop", "starBar": 2}] },
+          { "levels": [{"trick": "the-float", "marginScale": 0.85}, {"trick": "still-hop", "marginScale": 0.85}, {"trick": "still-hop", "name": "Final: Still Hop", "starBar": 2, "marginScale": 0.75, "starsToEnter": 16}] }
+        ]
+      },
+      {
+        "id": "spins",
+        "name": "Spins",
+        "scenery": "clouds",
+        "sections": [
+          { "levels": ["half-spin", "half-spin-left", "full-spin"] },
+          { "levels": ["full-spin-left", "one-and-a-half-spin", "one-and-a-half-spin-left"] },
+          { "levels": ["double-spin", "double-spin-left", {"trick": "double-spin", "name": "Final: Double Spin", "marginScale": 0.75, "starsToEnter": 16}] }
+        ]
+      },
+      {
+        "id": "flips",
+        "name": "Flips",
+        "scenery": "space",
+        "sections": [
+          { "levels": [{"trick": "the-selfie", "checks": {"stillness": {"mode": "shown"}, "caught": {"mode": "shown"}, "catchSpot": {"mode": "off"}}}, "half-flip", "full-flip"] },
+          { "levels": ["the-selfie", {"trick": "half-flip", "starBar": 2}, {"trick": "full-flip", "starBar": 2}] },
+          { "levels": ["double-flip", {"trick": "full-flip", "marginScale": 0.85}, {"trick": "double-flip", "name": "Final: Double Flip", "marginScale": 0.75, "starsToEnter": 16}] }
+        ]
+      },
+      {
+        "id": "freestyle",
+        "name": "Freestyle",
+        "scenery": "mix",
+        "sections": [
+          { "levels": ["landscape-mode", "the-feather", "the-handoff"] },
+          { "levels": ["the-bookend", "pizza-twirl", "the-pancake"] },
+          { "levels": ["kickflip", "heelflip", "varial-kickflip"] },
+          { "levels": ["the-flapjack", "tre-flip", {"trick": "the-diver", "name": "Final: The Diver", "marginScale": 0.85, "starsToEnter": 22}] }
+        ]
+      }
+    ]
   }
 }
