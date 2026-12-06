@@ -23,15 +23,8 @@
     <h1>flip trick<i></i></h1>
     <p>Over a bed, case on, keep every flip low. Turn on rotation lock first.</p>
     <a href="app/">Daily Three<span>The game: The Hop, The Float, Half Spin</span></a>
-    <a href="beta/">Beta<span id="standby">The game with its other flip screen</span></a>
+    <a href="beta/">Beta<span>The game with what is being tried out: the new journeys</span></a>
     <a href="recorder/">Web recorder<span>Record flips as CSV for the sensor spike</span></a>
   </main>
-  <script>
-    // Blue/green: the beta's address has whichever flip screen is not live (bluegreen.json).
-    fetch('bluegreen.json', { cache: 'no-cache' }).then((r) => r.json()).then(({ live }) => {
-      const standby = { blue: 'The game with the new flip screen: what a flip asks for, and what missed', green: 'The game with the classic flip screen, from before the new one' }[live];
-      if (standby) document.getElementById('standby').textContent = standby;
-    }).catch(() => {});
-  </script>
 </body>
 </html>

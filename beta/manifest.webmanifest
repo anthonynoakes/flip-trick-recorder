@@ -1,7 +1,7 @@
 {
   "name": "Flip Trick beta",
   "short_name": "Flip beta",
-  "description": "The beta: the flip screen that is standing by. Small flips, soft catches. A daily set of three tricks and three journeys.",
+  "description": "The beta: what is being tried out before it is everyone's. Small flips, soft catches. A daily set of three tricks and three journeys.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
