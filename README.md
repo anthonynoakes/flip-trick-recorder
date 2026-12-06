@@ -124,7 +124,8 @@ Open **Settings → Install as app**. In Chrome it opens the browser's install p
 - **Phones only, upright.** Flip Trick needs a phone's motion sensors, so computers and tablets stop at the loading screen. Hold the phone upright; Portrait Orientation Lock in Control Center keeps it there.
 - **Motion access.** On iPhone, Safari asks once for permission to read motion. Allow it, or nothing can be measured.
 - **Calibration.** If Hold still ever says something looks off, shake the phone, then lay it flat and still to calibrate again. Settings has Recalibrate too.
-- **Your progress stays on your phone.** There's no account, and nothing is sent anywhere. The Home Screen app keeps its own progress, separate from Safari's. Safari may clear a site's progress if you don't visit for a week, which the Home Screen app avoids.
+- **Your progress stays on your phone.** There's no account, and your days, journeys and games never leave it. The Home Screen app keeps its own progress, separate from Safari's. Safari may clear a site's progress if you don't visit for a week, which the Home Screen app avoids.
+- **Anonymous counts.** The site counts visits and what happens in the game (a screen opened, a Half Spin landed or came up short) with [GoatCounter](https://www.goatcounter.com), to show which tricks are too hard. No cookies, no account, and nothing that identifies you or your phone: no names, no HORSE links, no sensor readings.
 
 ---
 
