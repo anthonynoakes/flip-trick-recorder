@@ -448,6 +448,17 @@ html:has(.screen.pinned), html:has(.screen.pinned) body { height: 100%; overflow
 .b-cardhead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; min-height: 44px; }
 .b-name { font: 700 28px/1.1 var(--title); letter-spacing: -0.5px; margin: 0; white-space: nowrap; }
 .b-cardlinks { display: inline-flex; gap: 18px; margin-left: auto; }
+/* What it asks (5 December): the flip's demo playing on the left, and beside it
+   a line for each thing the flip is checked against, with its row under it. */
+.b-card.ask { padding-bottom: 12px; }
+.b-ask { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px; padding-top: 10px; border-top: 2px solid var(--divider); }
+.b-demo canvas { background: var(--ground); }
+.b-reqs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.b-req { display: grid; grid-template-columns: 27px minmax(0, 1fr); align-items: center; column-gap: 8px; }
+.b-req .t { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.b-req b { font-size: 14px; line-height: 1.25; }
+.b-req b .more { display: block; }
+.b-req .s { font-size: 12px; line-height: 1.3; color: var(--text-2); }
 .b-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .b-row, .b-rowline { display: grid; grid-template-columns: 87px minmax(0, 1fr); align-items: center; column-gap: 8px; }
 .b-row { min-height: 44px; padding: 8px 0; border-top: 2px solid var(--divider); }

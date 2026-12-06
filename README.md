@@ -35,9 +35,9 @@ Each trick says how strictly it's judged. The first ones are forgiving: The Hop 
 
 A new take on Hold still and the results, built to make three things plain: which flip is up, what it asks for, and what missed. It's the same game with the same tricks and scoring, and the screens above are still what you get unless you ask for the beta.
 
-- **What it asks.** Every flip asks for three things, shown as three rows: **Turn**, **Height** and **Catch**. A strip above them shows the levels of the set, and only the one to play now is yellow.
+- **What it asks.** The trick's demo plays on the card, and beside it is a short list of what the flip is checked against, and nothing else: its **Turn**, its **Height** and its **Catch**. The Hop asks for two things, a Half Flip for three. A strip above shows the levels of the set, and only the one to play now is yellow.
 - **Three steps.** Hold still reads as "lay it flat", "hold still", then "flip when ready". On this screen, yellow only ever means ready.
-- **What missed.** After the flip, the same three rows come back with how each went. A row that missed is marked, and the one that decided the result opens with a gauge: your reading against what counts, and a tip for next time. A clean catch says which row cost a star.
+- **What missed.** After the flip, the same rows come back with how each went. A row that missed is marked, and the one that decided the result opens with a gauge: your reading against what counts, and a tip for next time. A clean catch says which row cost a star.
 - **Details.** Before or after a flip, Details draws it from the side under the height line, with every number: how much turn counts, how high the line is, and how close to the take-off spot the catch has to be.
 
 **To try it,** open https://anthonynoakes.github.io/flip-trick-recorder/beta/, where it's always on. Or turn on **Settings → Beta: new flip screen** in the game: that's the way to try it in the Home Screen app, which keeps its progress. Turn the switch off to go back. The demo, HORSE and Free throw are unchanged for now.
