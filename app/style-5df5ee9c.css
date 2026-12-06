@@ -423,101 +423,102 @@ html:has(.screen.pinned), html:has(.screen.pinned) body { height: 100%; overflow
 .axstep.todo { opacity: 0.55; }
 .axbar { margin: 4px 0; }
 
-/* The beta's flip screen (beta.ts): the set strip, the recipe card, Hold still
-   as three steps, the verdict, and the details page. */
-.pinned.beta > .scroll { gap: 12px; }
-/* Under the beta's next action, only the room the phone itself keeps (the Home
+/* Green: the new flip screens (green.ts; bluegreen.ts says which colour is live).
+   The set strip, the recipe card, Hold still as three steps, the verdict, and
+   the details page. Blue, the classic screens, is the rest of this sheet. */
+.pinned.green > .scroll { gap: 12px; }
+/* Under green's next action, only the room the phone itself keeps (the Home
    indicator), not a margin on top of it (asked for on 5 December). */
-.pinned.beta .pinfoot { padding-bottom: max(env(safe-area-inset-bottom), 12px); }
+.pinned.green .pinfoot { padding-bottom: max(env(safe-area-inset-bottom), 12px); }
 /* The set strip: which level is up. Only the one to play now is yellow. */
-.b-strip { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
-.b-tile { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 7px 8px 8px; border: 2px solid var(--divider); background: var(--card); }
-.b-tile .top { display: flex; align-items: center; gap: 5px; min-height: 16px; font-size: 11px; font-weight: 700; color: var(--text-2); white-space: nowrap; }
-.b-tile .top .icons { margin-left: auto; }
-.b-tile b { font-size: 13px; line-height: 1.2; overflow-wrap: anywhere; }
-.b-tile.now { background: var(--yellow); border-color: var(--yellow); color: var(--ground); }
-.b-tile.now .top { color: var(--ground); }
-.b-tile.just { border-color: var(--cyan); }
-.b-tile.upnext { border-color: var(--text-2); }
-.b-tile.next { background: none; }
-.b-tile.next b { color: var(--text-2); }
+.g-strip { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
+.g-tile { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 7px 8px 8px; border: 2px solid var(--divider); background: var(--card); }
+.g-tile .top { display: flex; align-items: center; gap: 5px; min-height: 16px; font-size: 11px; font-weight: 700; color: var(--text-2); white-space: nowrap; }
+.g-tile .top .icons { margin-left: auto; }
+.g-tile b { font-size: 13px; line-height: 1.2; overflow-wrap: anywhere; }
+.g-tile.now { background: var(--yellow); border-color: var(--yellow); color: var(--ground); }
+.g-tile.now .top { color: var(--ground); }
+.g-tile.just { border-color: var(--cyan); }
+.g-tile.upnext { border-color: var(--text-2); }
+.g-tile.next { background: none; }
+.g-tile.next b { color: var(--text-2); }
 
 /* The recipe card: what this flip asks for, as three rows; after the flip, how each went. */
-.b-card { background: var(--card); padding: 12px 16px 2px; display: flex; flex-direction: column; gap: 2px; }
-.b-card.verdict { padding-top: 14px; gap: 8px; }
-.b-cardhead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; min-height: 44px; }
-.b-name { font: 700 28px/1.1 var(--title); letter-spacing: -0.5px; margin: 0; white-space: nowrap; }
-.b-cardlinks { display: inline-flex; gap: 18px; margin-left: auto; }
+.g-card { background: var(--card); padding: 12px 16px 2px; display: flex; flex-direction: column; gap: 2px; }
+.g-card.verdict { padding-top: 14px; gap: 8px; }
+.g-cardhead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; min-height: 44px; }
+.g-name { font: 700 28px/1.1 var(--title); letter-spacing: -0.5px; margin: 0; white-space: nowrap; }
+.g-cardlinks { display: inline-flex; gap: 18px; margin-left: auto; }
 /* What it asks (5 December): the flip's demo playing on the left, and beside it
    a line for each thing the flip is checked against, with its row under it. */
-.b-card.ask { padding-bottom: 12px; }
-.b-ask { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px; padding-top: 10px; border-top: 2px solid var(--divider); }
-.b-demo canvas { background: var(--ground); }
-.b-reqs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
-.b-req { display: grid; grid-template-columns: 27px minmax(0, 1fr); align-items: center; column-gap: 8px; }
-.b-req .t { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-.b-req b { font-size: 14px; line-height: 1.25; }
-.b-req b .more { display: block; }
-.b-req .s { font-size: 12px; line-height: 1.3; color: var(--text-2); }
-.b-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
-.b-row, .b-rowline { display: grid; grid-template-columns: 87px minmax(0, 1fr); align-items: center; column-gap: 8px; }
-.b-row { min-height: 44px; padding: 8px 0; border-top: 2px solid var(--divider); }
-.b-row .k { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-2); }
-.b-row .v { min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 2px 8px; font-size: 14px; font-weight: 700; }
-.b-row .v:has(.b-cost) { flex-wrap: wrap; }
-.b-mark { flex: none; display: inline-flex; }
-.b-cost { flex: none; margin-left: auto; font-size: 11px; color: var(--yellow); white-space: nowrap; }
-.b-cost.quiet { color: var(--text-2); }
+.g-card.ask { padding-bottom: 12px; }
+.g-ask { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px; padding-top: 10px; border-top: 2px solid var(--divider); }
+.g-demo canvas { background: var(--ground); }
+.g-reqs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.g-req { display: grid; grid-template-columns: 27px minmax(0, 1fr); align-items: center; column-gap: 8px; }
+.g-req .t { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.g-req b { font-size: 14px; line-height: 1.25; }
+.g-req b .more { display: block; }
+.g-req .s { font-size: 12px; line-height: 1.3; color: var(--text-2); }
+.g-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.g-row, .g-rowline { display: grid; grid-template-columns: 87px minmax(0, 1fr); align-items: center; column-gap: 8px; }
+.g-row { min-height: 44px; padding: 8px 0; border-top: 2px solid var(--divider); }
+.g-row .k { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-2); }
+.g-row .v { min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 2px 8px; font-size: 14px; font-weight: 700; }
+.g-row .v:has(.g-cost) { flex-wrap: wrap; }
+.g-mark { flex: none; display: inline-flex; }
+.g-cost { flex: none; margin-left: auto; font-size: 11px; color: var(--yellow); white-space: nowrap; }
+.g-cost.quiet { color: var(--text-2); }
 /* The row that missed opens: a gauge of the reading against what counts, or a line saying why. */
-.b-row.missed { display: block; padding-bottom: 12px; }
-.b-row.missed .b-rowline { min-height: 28px; }
-.b-row.missed .b-rowline .v > span:first-child { color: var(--coral-light); }
-.b-gauge { position: relative; height: 14px; margin-top: 10px; background: var(--dim); }
-.b-gauge i { position: absolute; top: 0; bottom: 0; display: block; }
-.b-gauge .you { left: 0; background: var(--coral); }
-.b-gauge .zone { background: rgba(53, 224, 212, 0.3); box-shadow: inset 0 0 0 2px var(--cyan); }
-.b-gauge .mark { top: -4px; bottom: -4px; width: 3px; margin-left: -1.5px; background: var(--text); }
-.b-ends { display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; font-size: 12px; font-weight: 700; color: var(--coral-light); }
-.b-ends .needs { color: var(--cyan); }
-.b-why { margin-top: 6px; font-size: 13px; color: var(--text-2); }
+.g-row.missed { display: block; padding-bottom: 12px; }
+.g-row.missed .g-rowline { min-height: 28px; }
+.g-row.missed .g-rowline .v > span:first-child { color: var(--coral-light); }
+.g-gauge { position: relative; height: 14px; margin-top: 10px; background: var(--dim); }
+.g-gauge i { position: absolute; top: 0; bottom: 0; display: block; }
+.g-gauge .you { left: 0; background: var(--coral); }
+.g-gauge .zone { background: rgba(53, 224, 212, 0.3); box-shadow: inset 0 0 0 2px var(--cyan); }
+.g-gauge .mark { top: -4px; bottom: -4px; width: 3px; margin-left: -1.5px; background: var(--text); }
+.g-ends { display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; font-size: 12px; font-weight: 700; color: var(--coral-light); }
+.g-ends .needs { color: var(--cyan); }
+.g-why { margin-top: 6px; font-size: 13px; color: var(--text-2); }
 
 /* Hold still, as three steps: flat, still, flip. Yellow here only means ready. */
-.b-state { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
-.b-words { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.b-words p { font-size: 14px; color: var(--text-2); }
-.b-track { width: 100%; display: grid; grid-template-columns: 3fr 5fr 1.7fr; gap: 8px; margin-top: 4px; }
-.b-track .g { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
-.b-track .segs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; height: 14px; }
-.b-track .segs i { background: var(--dim); }
-.b-track .segs i.on { background: var(--cyan); }
-.b-track .s3 .segs i.on { background: var(--yellow); }
-.b-track .lab { display: inline-flex; align-items: center; justify-content: center; gap: 5px; font-size: 11px; font-weight: 700; color: var(--text-2); white-space: nowrap; }
-.b-track .now .lab { color: var(--text); }
-.b-track .done .lab { color: var(--cyan); }
-.b-track .s3.now .lab { color: var(--yellow); }
-.b-track.off .s1 .lab { color: var(--coral-light); }
-.b-state .calib { margin: 0; }
-.b-state .calib.calibrating { color: var(--text-2); }
-.b-state .calib.calibrating i { background: var(--text-2); }
+.g-state { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+.g-words { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.g-words p { font-size: 14px; color: var(--text-2); }
+.g-track { width: 100%; display: grid; grid-template-columns: 3fr 5fr 1.7fr; gap: 8px; margin-top: 4px; }
+.g-track .g { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.g-track .segs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; height: 14px; }
+.g-track .segs i { background: var(--dim); }
+.g-track .segs i.on { background: var(--cyan); }
+.g-track .s3 .segs i.on { background: var(--yellow); }
+.g-track .lab { display: inline-flex; align-items: center; justify-content: center; gap: 5px; font-size: 11px; font-weight: 700; color: var(--text-2); white-space: nowrap; }
+.g-track .now .lab { color: var(--text); }
+.g-track .done .lab { color: var(--cyan); }
+.g-track .s3.now .lab { color: var(--yellow); }
+.g-track.off .s1 .lab { color: var(--coral-light); }
+.g-state .calib { margin: 0; }
+.g-state .calib.calibrating { color: var(--text-2); }
+.g-state .calib.calibrating i { background: var(--text-2); }
 
 /* A result: its face beside the title, then the same three rows. */
-.b-verdict { display: flex; align-items: center; gap: 14px; }
-.b-verdict canvas { flex: none; }
-.b-verdict > div { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
-.b-status { font-size: 13px; font-weight: 700; color: var(--coral-light); }
-.b-status.good { color: var(--text); }
-.b-status.quiet { color: var(--text-2); }
-.b-tip { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border: 2px solid var(--divider); }
-.b-tip p { font-size: 15px; }
+.g-verdict { display: flex; align-items: center; gap: 14px; }
+.g-verdict canvas { flex: none; }
+.g-verdict > div { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.g-status { font-size: 13px; font-weight: 700; color: var(--coral-light); }
+.g-status.good { color: var(--text); }
+.g-status.quiet { color: var(--text-2); }
+.g-tip { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border: 2px solid var(--divider); }
+.g-tip p { font-size: 15px; }
 
 /* The details page: the flip from the side, then each row with its numbers. */
 .pinned.details .pinhead { gap: 8px; padding-bottom: 8px; }
-.b-picture { display: block; width: 100%; height: auto; }
-.b-rows.detail .b-row { align-items: start; }
-.b-rows.detail .b-row:last-child { border-bottom: 2px solid var(--divider); }
-.b-rows.detail .v { flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 3px; }
-.b-rows.detail .fine { font-size: 13px; font-weight: 400; color: var(--text-2); }
-.b-rows.detail .line { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.b-rows.detail .line.miss > span:first-child { color: var(--coral-light); }
-/* The beta's row in Settings: its words stay clear of its switch. */
+.g-picture { display: block; width: 100%; height: auto; }
+.g-rows.detail .g-row { align-items: start; }
+.g-rows.detail .g-row:last-child { border-bottom: 2px solid var(--divider); }
+.g-rows.detail .v { flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 3px; }
+.g-rows.detail .fine { font-size: 13px; font-weight: 400; color: var(--text-2); }
+.g-rows.detail .line { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.g-rows.detail .line.miss > span:first-child { color: var(--coral-light); }
+/* The standby's row in Settings (blue/green): its words stay clear of its switch. */
 .setting.gap { gap: 12px; }
