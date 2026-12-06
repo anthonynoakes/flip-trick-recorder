@@ -1,6 +1,6 @@
 {
   "version": "0.3",
-  "note": "Runtime data for Daily Three and the journeys. Rules follow the app spec v0.1 and handoff/game-data.json. Every sensing and scoring number is a placeholder until recorded test flips set it, and so are the new tricks' star bars, demo times and wording (drafts in the spec's pattern). Each trick is a recipe (what the trick is, which drives the demo, the wording and the synthetic flips) plus optional checks (how strictly a flip is judged: scored, shown or off, with their own margins and window). The Hop and The Float have loose checks for new players; the Swift core and the fixtures judge the recipe alone. scoring.perTurn (3 December, from real half and full spins) loosens judging as a trick turns further: the turn margin is at least 15% of the turn (27° half, 54° full, 108° double), the wobble margin grows 20° and the 0.5 s cap 0.15 s for each turn past the first half. scoring.heightLimit (a test setting, 3 December) scales the highest a flip may go: the cap times the square root of the scale, so Double (2) is about 61 cm, 0.71 s, on a half turn. limits.dropBelowMeters is 25 cm since 3 December (15 cm before): real catches in the hand came down up to 20 cm below take-off. dailyThree.schedule (4 December) gives each date from 27 November to 14 December its own set, no two alike; a day's set shows only once that day comes, and a day once played keeps the tricks it was played with. Days outside the schedule play dailyThree.sets in turn. The spins (5 December) come both ways round, each its own trick: ids without -left are clockwise, the way the recorded spins turned (so those tricks keep their finds, bests and history), and -left ids are counterclockwise. A spin is judged on its turn, the right way round, and on not being caught face down: no wobble or catch-spot check. Every star requirement is at its lowest for now (5 December, to be raised later): a star bar of 1 on every trick (the half spins had 2), and stage totals of one star a level (3 of 9; stage 4 had 6, the exit test 7). Turned the wrong way, it is not quite.",
+  "note": "Runtime data for Daily Three and the journeys. Rules follow the app spec v0.1 and handoff/game-data.json. Every sensing and scoring number is a placeholder until recorded test flips set it, and so are the new tricks' star bars, demo times and wording (drafts in the spec's pattern). Each trick is a recipe (what the trick is, which drives the demo, the wording and the synthetic flips) plus optional checks (how strictly a flip is judged: scored, shown or off, with their own margins and window). The Hop and The Float have loose checks for new players; the Swift core and the fixtures judge the recipe alone. scoring.perTurn (3 December, from real half and full spins) loosens judging as a trick turns further: the turn margin is at least 15% of the turn (27° half, 54° full, 108° double), the wobble margin grows 20° and the 0.5 s cap 0.15 s for each turn past the first half. scoring.heightLimit (a test setting, 3 December) scales the highest a flip may go: the cap times the square root of the scale, so Double (2) is about 61 cm, 0.71 s, on a half turn. limits.dropBelowMeters is 25 cm since 3 December (15 cm before): real catches in the hand came down up to 20 cm below take-off. dailyThree.schedule (4 December) gives each date from 27 November to 14 December its own set, no two alike; a day's set shows only once that day comes, and a day once played keeps the tricks it was played with. Days outside the schedule play dailyThree.sets in turn. The spins (5 December) come both ways round, each its own trick: ids without -left are clockwise, the way the recorded spins turned (so those tricks keep their finds, bests and history), and -left ids are counterclockwise. A spin is judged on its turn, the right way round, and on not being caught face down: no wobble or catch-spot check. Every star requirement is at its lowest for now (5 December, to be raised later): a star bar of 1 on every trick (the half spins had 2), and stage totals of one star a level (3 of 9; stage 4 had 6, the exit test 7). Turned the wrong way, it is not quite. The Selfie (5 December) is the first and easiest flip: a quarter flip, top up, caught standing up with the screen facing you (on its edge). Like the spins it is judged on its turn, the right way round, and the side it is caught on, with no wobble or catch-spot check. Flips plays it in stages 1 to 3 (stageTricks); stages 4 and the exit test keep Half, Full and Double Flip.",
   "limits": {
     "hangTimeCapSeconds": 0.5,
     "minHangTimeSeconds": 0.1,
@@ -425,6 +425,32 @@
       }
     },
     {
+      "id": "the-selfie",
+      "name": "The Selfie",
+      "family": "flip",
+      "rotation": {
+        "axis": "endOverEnd",
+        "degrees": 90
+      },
+      "direction": "counterclockwise",
+      "hangTime": null,
+      "caught": "onEdge",
+      "catchZone": true,
+      "starBar": 1,
+      "demoHangTimeSeconds": 0.3,
+      "prompt": "The Selfie: toss it up with a quarter flip, top up, and catch it standing up with the screen facing you.",
+      "airCaption": "a quarter flip, top up",
+      "recipeLine": "End over end 90°, top up · caught facing you",
+      "checks": {
+        "stillness": {
+          "mode": "off"
+        },
+        "catchSpot": {
+          "mode": "off"
+        }
+      }
+    },
+    {
       "id": "half-flip",
       "name": "Half Flip",
       "family": "flip",
@@ -537,10 +563,18 @@
         "id": "flips",
         "name": "Flips",
         "tricks": [
+          "the-selfie",
           "half-flip",
           "full-flip",
           "double-flip"
         ],
+        "stageTricks": {
+          "1": ["the-selfie"],
+          "2": ["the-selfie", "half-flip"],
+          "3": ["the-selfie", "half-flip", "full-flip"],
+          "4": ["half-flip", "full-flip", "double-flip"],
+          "exit": ["half-flip", "full-flip", "double-flip"]
+        },
         "stageChecks": { "1": { "stillness": { "mode": "shown" }, "caught": { "mode": "shown" }, "catchSpot": { "mode": "off" } } }
       }
     ],
