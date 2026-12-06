@@ -1,6 +1,6 @@
 {
   "version": "0.3",
-  "note": "Runtime data for Daily Three and the journeys. Rules follow the app spec v0.1 and handoff/game-data.json. Every sensing and scoring number is a placeholder until recorded test flips set it, and so are the new tricks' star bars, demo times and wording (drafts in the spec's pattern). Each trick is a recipe (what the trick is, which drives the demo, the wording and the synthetic flips) plus optional checks (how strictly a flip is judged: scored, shown or off, with their own margins and window). The Hop and The Float have loose checks for new players; the Swift core and the fixtures judge the recipe alone. scoring.perTurn (3 December, from real half and full spins) loosens judging as a trick turns further: the turn margin is at least 15% of the turn (27° half, 54° full, 108° double), the wobble margin grows 20° and the 0.5 s cap 0.15 s for each turn past the first half. scoring.heightLimit (a test setting, 3 December) scales the highest a flip may go: the cap times the square root of the scale, so Double (2) is about 61 cm, 0.71 s, on a half turn. limits.dropBelowMeters is 25 cm since 3 December (15 cm before): real catches in the hand came down up to 20 cm below take-off. dailyThree.schedule (4 December) gives each date from 27 November to 14 December its own set, no two alike; a day's set shows only once that day comes, and a day once played keeps the tricks it was played with. Days outside the schedule play dailyThree.sets in turn. The spins (5 December) come both ways round, each its own trick: ids without -left are clockwise, the way the recorded spins turned (so those tricks keep their finds, bests and history), and -left ids are counterclockwise. A spin is judged on its turn, the right way round, and on not being caught face down: no wobble or catch-spot check. Every star requirement is at its lowest for now (5 December, to be raised later): a star bar of 1 on every trick (the half spins had 2), and stage totals of one star a level (3 of 9; stage 4 had 6, the exit test 7). Turned the wrong way, it is not quite. The Selfie (5 December) is the first and easiest flip: a quarter flip, top up, caught standing up with the screen facing you (on its edge). Like the spins it is judged on its turn, the right way round, and the side it is caught on, with no wobble or catch-spot check. Flips plays it in stages 1 to 3 (stageTricks); stages 4 and the exit test keep Half, Full and Double Flip.",
+  "note": "Runtime data for Daily Three and the journeys. Rules follow the app spec v0.1 and handoff/game-data.json. Every sensing and scoring number is a placeholder until recorded test flips set it, and so are the new tricks' star bars, demo times and wording (drafts in the spec's pattern). Each trick is a recipe (what the trick is, which drives the demo, the wording and the synthetic flips) plus optional checks (how strictly a flip is judged: scored, shown or off, with their own margins and window). The Hop and The Float have loose checks for new players; the Swift core and the fixtures judge the recipe alone. scoring.perTurn (3 December, from real half and full spins) loosens judging as a trick turns further: the turn margin is at least 15% of the turn (27° half, 54° full, 108° double), the wobble margin grows 20° and the 0.5 s cap 0.15 s for each turn past the first half. scoring.heightLimit (a test setting, 3 December) scales the highest a flip may go: the cap times the square root of the scale, so Double (2) is about 61 cm, 0.71 s, on a half turn. limits.dropBelowMeters is 25 cm since 3 December (15 cm before): real catches in the hand came down up to 20 cm below take-off. dailyThree.schedule (4 December) gives each date from 27 November to 14 December its own set, no two alike; a day's set shows only once that day comes, and a day once played keeps the tricks it was played with. Days outside the schedule play dailyThree.sets in turn. The spins (5 December) come both ways round, each its own trick: ids without -left are clockwise, the way the recorded spins turned (so those tricks keep their finds, bests and history), and -left ids are counterclockwise. A spin is judged on its turn, the right way round, and on not being caught face down: no wobble or catch-spot check. Every star requirement is at its lowest for now (5 December, to be raised later): a star bar of 1 on every trick (the half spins had 2), and stage totals of one star a level (3 of 9; stage 4 had 6, the exit test 7). Turned the wrong way, it is not quite. The Selfie (5 December) is the first and easiest flip: a quarter flip, top up, caught standing up with the screen facing you (on its edge). Like the spins it is judged on its turn, the right way round, and the side it is caught on, with no wobble or catch-spot check. Flips plays it in stages 1 to 3 (stageTricks); stages 4 and the exit test keep Half, Full and Double Flip. Freestyle (5 December) is a fourth journey of eight new throws, each judged like the spins on its turn and its side (and, for Pizza Twirl and The Feather, an air-time window): Landscape Mode (a quarter spin either way), The Feather (a tight float), The Bookend, The Pancake, Kickflip and Heelflip (rolls about the long axis; family roll; Kickflip rolls right, counterclockwise about the phone's long axis, Heelflip left), Pizza Twirl (a full spin on a window) and The Flapjack (one and a half flips). Its stages each play their own (stageTricks), easiest first. Proposed with it and not built yet, as they need new judging: Varial Kickflip, Tre Flip and The Diver (two turns at once) and The Handoff (a catch off to one side).",
   "limits": {
     "hangTimeCapSeconds": 0.5,
     "minHangTimeSeconds": 0.1,
@@ -438,7 +438,7 @@
       "catchZone": true,
       "starBar": 1,
       "demoHangTimeSeconds": 0.3,
-      "prompt": "The Selfie: toss it up with a quarter flip, top up, and catch it standing up with the screen facing you.",
+      "prompt": "The Selfie: send it up with a quarter flip, top up, and catch it standing up with the screen facing you.",
       "airCaption": "a quarter flip, top up",
       "recipeLine": "End over end 90°, top up · caught facing you",
       "checks": {
@@ -500,6 +500,271 @@
       "prompt": "Double Flip: two low turns end over end, caught screen up, right where it left your hand.",
       "airCaption": "two turns, end over end",
       "recipeLine": "End over end 720° · caught screen up"
+    },
+    {
+      "id": "landscape-mode",
+      "name": "Landscape Mode",
+      "family": "spin",
+      "rotation": {
+        "axis": "flat",
+        "degrees": 90
+      },
+      "hangTime": null,
+      "caught": "screenUp",
+      "catchZone": true,
+      "starBar": 1,
+      "demoHangTimeSeconds": 0.3,
+      "prompt": "Landscape Mode: a low flat quarter turn, either way, caught any way but face down.",
+      "airCaption": "a flat quarter turn",
+      "recipeLine": "Flat 90°, either way · not face down",
+      "checks": {
+        "stillness": {
+          "mode": "off"
+        },
+        "catchSpot": {
+          "mode": "off"
+        },
+        "caught": {
+          "mode": "scored",
+          "accept": [
+            "screenUp",
+            "onEdge"
+          ]
+        }
+      }
+    },
+    {
+      "id": "the-feather",
+      "name": "The Feather",
+      "family": "hangTime",
+      "rotation": null,
+      "hangTime": {
+        "target": 0.42,
+        "min": 0.37,
+        "max": 0.47
+      },
+      "caught": "screenUp",
+      "catchZone": true,
+      "starBar": 1,
+      "demoHangTimeSeconds": 0.42,
+      "prompt": "The Feather: a soft, level float timed to a tight window, caught screen up.",
+      "airCaption": "a soft, level float",
+      "recipeLine": "0.37–0.47 s · caught screen up",
+      "checks": {
+        "stillness": {
+          "mode": "shown"
+        },
+        "hangTime": {
+          "mode": "scored",
+          "window": {
+            "target": 0.42,
+            "min": 0.37,
+            "max": 0.47
+          }
+        },
+        "catchSpot": {
+          "mode": "off"
+        }
+      }
+    },
+    {
+      "id": "the-bookend",
+      "name": "The Bookend",
+      "family": "roll",
+      "rotation": {
+        "axis": "longAxis",
+        "degrees": 90
+      },
+      "hangTime": null,
+      "caught": "onEdge",
+      "catchZone": true,
+      "starBar": 1,
+      "demoHangTimeSeconds": 0.3,
+      "prompt": "The Bookend: a quarter roll, either way, caught standing on its long side.",
+      "airCaption": "a quarter roll",
+      "recipeLine": "Roll 90°, either way · caught on its side",
+      "checks": {
+        "stillness": {
+          "mode": "off"
+        },
+        "catchSpot": {
+          "mode": "off"
+        }
+      }
+    },
+    {
+      "id": "pizza-twirl",
+      "name": "Pizza Twirl",
+      "family": "spin",
+      "rotation": {
+        "axis": "flat",
+        "degrees": 360
+      },
+      "hangTime": {
+        "target": 0.46,
+        "min": 0.4,
+        "max": 0.5
+      },
+      "caught": "screenUp",
+      "catchZone": true,
+      "starBar": 1,
+      "demoHangTimeSeconds": 0.46,
+      "prompt": "Pizza Twirl: a flat full spin sent a little higher, timed to its window, caught any way but face down.",
+      "airCaption": "a flat full spin, a little higher",
+      "recipeLine": "Flat 360° · 0.40–0.50 s · not face down",
+      "checks": {
+        "stillness": {
+          "mode": "off"
+        },
+        "hangTime": {
+          "mode": "scored",
+          "window": {
+            "target": 0.46,
+            "min": 0.4,
+            "max": 0.5
+          }
+        },
+        "catchSpot": {
+          "mode": "off"
+        },
+        "caught": {
+          "mode": "scored",
+          "accept": [
+            "screenUp",
+            "onEdge"
+          ]
+        }
+      }
+    },
+    {
+      "id": "the-pancake",
+      "name": "The Pancake",
+      "family": "roll",
+      "rotation": {
+        "axis": "longAxis",
+        "degrees": 180
+      },
+      "hangTime": null,
+      "caught": "faceDown",
+      "catchZone": true,
+      "starBar": 1,
+      "demoHangTimeSeconds": 0.36,
+      "prompt": "The Pancake: a half roll, either way, caught face down.",
+      "airCaption": "a half roll",
+      "recipeLine": "Roll 180°, either way · caught face down",
+      "checks": {
+        "stillness": {
+          "mode": "off"
+        },
+        "catchSpot": {
+          "mode": "off"
+        },
+        "caught": {
+          "mode": "scored",
+          "accept": [
+            "faceDown",
+            "onEdge"
+          ]
+        }
+      }
+    },
+    {
+      "id": "kickflip",
+      "name": "Kickflip",
+      "family": "roll",
+      "rotation": {
+        "axis": "longAxis",
+        "degrees": 360
+      },
+      "direction": "counterclockwise",
+      "hangTime": null,
+      "caught": "screenUp",
+      "catchZone": true,
+      "starBar": 1,
+      "demoHangTimeSeconds": 0.4,
+      "prompt": "Kickflip: a full roll to the right, caught any way but face down.",
+      "airCaption": "a full roll to the right",
+      "recipeLine": "Roll 360° to the right · not face down",
+      "checks": {
+        "stillness": {
+          "mode": "off"
+        },
+        "catchSpot": {
+          "mode": "off"
+        },
+        "caught": {
+          "mode": "scored",
+          "accept": [
+            "screenUp",
+            "onEdge"
+          ]
+        }
+      }
+    },
+    {
+      "id": "heelflip",
+      "name": "Heelflip",
+      "family": "roll",
+      "rotation": {
+        "axis": "longAxis",
+        "degrees": 360
+      },
+      "direction": "clockwise",
+      "hangTime": null,
+      "caught": "screenUp",
+      "catchZone": true,
+      "starBar": 1,
+      "demoHangTimeSeconds": 0.4,
+      "prompt": "Heelflip: a full roll to the left, caught any way but face down.",
+      "airCaption": "a full roll to the left",
+      "recipeLine": "Roll 360° to the left · not face down",
+      "checks": {
+        "stillness": {
+          "mode": "off"
+        },
+        "catchSpot": {
+          "mode": "off"
+        },
+        "caught": {
+          "mode": "scored",
+          "accept": [
+            "screenUp",
+            "onEdge"
+          ]
+        }
+      }
+    },
+    {
+      "id": "the-flapjack",
+      "name": "The Flapjack",
+      "family": "flip",
+      "rotation": {
+        "axis": "endOverEnd",
+        "degrees": 540
+      },
+      "hangTime": null,
+      "caught": "faceDown",
+      "catchZone": true,
+      "starBar": 1,
+      "demoHangTimeSeconds": 0.43,
+      "prompt": "The Flapjack: one and a half flips, end over end, caught face down.",
+      "airCaption": "one and a half flips",
+      "recipeLine": "End over end 540° · caught face down",
+      "checks": {
+        "stillness": {
+          "mode": "off"
+        },
+        "catchSpot": {
+          "mode": "off"
+        },
+        "caught": {
+          "mode": "scored",
+          "accept": [
+            "faceDown",
+            "onEdge"
+          ]
+        }
+      }
     }
   ],
   "dailyThree": {
@@ -576,6 +841,27 @@
           "exit": ["half-flip", "full-flip", "double-flip"]
         },
         "stageChecks": { "1": { "stillness": { "mode": "shown" }, "caught": { "mode": "shown" }, "catchSpot": { "mode": "off" } } }
+      },
+      {
+        "id": "freestyle",
+        "name": "Freestyle",
+        "tricks": [
+        "landscape-mode",
+        "the-feather",
+        "the-bookend",
+        "pizza-twirl",
+        "the-pancake",
+        "kickflip",
+        "heelflip",
+        "the-flapjack"
+      ],
+        "stageTricks": {
+          "1": ["landscape-mode"],
+          "2": ["the-feather", "the-bookend"],
+          "3": ["pizza-twirl", "the-pancake", "kickflip"],
+          "4": ["heelflip", "pizza-twirl", "the-flapjack"],
+          "exit": ["kickflip", "heelflip", "the-flapjack"]
+        }
       }
     ],
     "stages": [
