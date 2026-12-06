@@ -6,7 +6,7 @@
 
 This is an early test build. Tricks, star bars and wording are still being tuned.
 
-**Two flip screens.** The game has a new flip screen and a classic one. One of them is live at the address above, and the other stands by at https://anthonynoakes.github.io/flip-trick-recorder/beta/ and behind a switch in the game's Settings. <!-- live -->**Live now: the classic flip screen** (blue). The new flip screen (green) is the standby.<!-- /live --> [More on the two](#two-flip-screens).
+**Two flip screens.** The game has a new flip screen and a classic one. One of them is live at the address above, and the other stands by at https://anthonynoakes.github.io/flip-trick-recorder/beta/ and behind a switch in the game's Settings. <!-- live -->**Live now: the new flip screen** (green). The classic flip screen (blue) is the standby.<!-- /live --> [More on the two](#two-flip-screens).
 
 ![The loading flip, the safe-play screen, and Home with today's three tricks](docs/screens/first-run.png)
 
@@ -33,7 +33,7 @@ Each trick says how strictly it's judged. The first ones are forgiving: The Hop 
 
 Hold still and the results come in two versions. It's the same game either way, with the same tricks and scoring, and the demo, HORSE and Free throw are the same in both.
 
-<!-- live -->**Live now: the classic flip screen** (blue). The new flip screen (green) is the standby.<!-- /live -->
+<!-- live -->**Live now: the new flip screen** (green). The classic flip screen (blue) is the standby.<!-- /live -->
 
 **To use the other one,** open https://anthonynoakes.github.io/flip-trick-recorder/beta/, which always has the one that is standing by. Or turn it on in the game's **Settings**, where the switch is named for it: **Classic flip screen**, or **Beta: new flip screen**. That's the way to change it in the Home Screen app, which keeps its progress. Turn the switch off to go back to whichever is live.
 
