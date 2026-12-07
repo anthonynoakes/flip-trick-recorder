@@ -580,3 +580,12 @@ html:has(.screen.pinned), html:has(.screen.pinned) body { height: 100%; overflow
   100% { transform: none; }
 }
 @keyframes heart-fill { 0% { opacity: 0; transform: scale(0.4); } 70% { opacity: 1; transform: scale(1.25); } 100% { opacity: 1; transform: none; } }
+
+/* ---- Home as three tabs (being tried in the beta; main.ts screenHomeTabs) ---- */
+.tabs { display: flex; gap: 22px; border-bottom: 2px solid var(--divider); margin-top: 6px; }
+.tab { font: 700 20px/1 var(--title); color: var(--text-2); min-height: 44px; padding: 10px 0 9px; border-bottom: 3px solid transparent; margin-bottom: -2px; }
+.tab[aria-selected="true"] { color: var(--text); border-bottom-color: var(--yellow); }
+.pinned.tabbed .pinhead { padding-bottom: 0; border-bottom-color: transparent; }
+.tablead { margin: 0; }
+.otherdays { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+.storyhero .mini { padding-top: 2px; }
