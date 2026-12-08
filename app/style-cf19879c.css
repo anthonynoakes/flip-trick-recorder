@@ -81,9 +81,6 @@ p.center { display: block; }
 
 .holddemo { display: flex; flex-direction: column; gap: 4px; }
 /* the flip-o-dex */
-.dexcard .pips { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 3px; max-width: 55%; }
-.dexcard .pips i { width: 8px; height: 8px; background: var(--divider); }
-.dexcard .pips i.done { background: var(--yellow); }
 .dexrow { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
 .dexgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .dexgrid.pairs { grid-template-columns: repeat(2, 1fr); }
@@ -585,7 +582,7 @@ html:has(.screen.pinned), html:has(.screen.pinned) body { height: 100%; overflow
 .tabs { display: flex; gap: 22px; border-bottom: 2px solid var(--divider); margin-top: 6px; }
 .tab { font: 700 20px/1 var(--title); color: var(--text-2); min-height: 44px; padding: 10px 0 9px; border-bottom: 3px solid transparent; margin-bottom: -2px; }
 .tab[aria-selected="true"] { color: var(--text); border-bottom-color: var(--yellow); }
-/* four tabs (the beta's Dex tab): closer and a little smaller, to fit a narrow phone */
+/* four tabs: closer and a little smaller, to fit a narrow phone */
 .tabs.four { gap: 16px; }
 .tabs.four .tab { font-size: 18px; position: relative; }
 .tab .flag { position: absolute; top: 6px; right: -9px; width: 8px; height: 8px; background: var(--coral); }
