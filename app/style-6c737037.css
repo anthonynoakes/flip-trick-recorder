@@ -471,8 +471,19 @@ html:has(.screen.pinned), html:has(.screen.pinned) body { height: 100%; overflow
 .g-row.missed .g-rowline { min-height: 28px; }
 .g-row.missed .g-rowline .v > span:first-child { color: var(--coral-light); }
 /* star grading bars (the beta) */
+/* The demo with the bars: one screen. The demo takes the height left, from 150 px to its full 290. */
+.level.demo > .scroll:has(> .demofit) { gap: 8px; padding-top: 8px; }
+.demotop { align-items: baseline; }
+.demotop .title { font-size: 30px; }
+.pinned > .scroll > .demofit { flex: 1 1 290px; flex-shrink: 1; min-height: 168px; max-height: 308px; display: flex; flex-direction: column; }
+.demofit canvas { flex: 1 1 0; min-height: 0; width: 100%; display: block; }
+.demofit #demo-caption { flex: none; margin: 2px 0 0; }
+.g-grading.boxed:not(.after) { gap: 6px; }
+.g-grading.boxed:not(.after) .g-bar { gap: 1px; }
+.g-grading.boxed:not(.after) .g-fold { min-height: 40px; }
+.g-grading.boxed:not(.after) .g-dropline { display: none; }
 .g-grading { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; padding-top: 2px; border-top: 2px solid var(--divider); }
-.g-grading.after { background: var(--card); padding: 2px 16px 0; margin-top: 0; border-top: 0; }
+.g-grading.boxed { background: var(--card); padding: 2px 16px 0; margin-top: 0; border-top: 0; }
 .g-grading.open { padding-bottom: 10px; }
 .g-fold { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; font-size: 13px; font-weight: 700; color: var(--text-2); text-align: left; }
 .g-fold i { width: 9px; height: 9px; border-right: 3px solid var(--cyan); border-bottom: 3px solid var(--cyan); transform: rotate(45deg) translate(-3px, -3px); }
