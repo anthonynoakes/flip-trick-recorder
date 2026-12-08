@@ -481,6 +481,10 @@ html:has(.screen.pinned), html:has(.screen.pinned) body { height: 100%; overflow
 .g-bar { display: flex; flex-direction: column; gap: 3px; }
 .g-barhead { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 12px; font-weight: 700; color: var(--text-2); }
 .g-barhead b { font-size: 14px; color: var(--text); text-align: right; }
+.g-barhead .k { display: flex; align-items: center; gap: 8px; }
+.g-catchline { padding-top: 2px; }
+.g-catchline b { display: flex; align-items: center; gap: 8px; }
+.g-fold.quip { font-size: 16px; color: var(--text); }
 .g-barlabs, .g-bands { display: flex; gap: 2px; }
 .g-barlabs span { display: flex; justify-content: center; align-items: flex-end; height: 12px; min-width: 0; white-space: nowrap; font-size: 9px; font-weight: 700; color: var(--text-2); }
 .g-barlabs svg { flex-shrink: 0; }
@@ -492,7 +496,7 @@ html:has(.screen.pinned), html:has(.screen.pinned) body { height: 100%; overflow
 .g-bands .b-miss { background: var(--dim); }
 .g-bands .b-high { background: var(--coral); }
 .g-bands .b-fine { background: var(--cyan); }
-.g-bands .you { position: absolute; top: -4px; width: 4px; height: 24px; margin-left: -2px; background: var(--text); outline: 2px solid var(--card); }
+.g-bands .you { position: absolute; top: -5px; width: 3px; height: 22px; margin-left: -3.5px; background: var(--ground); border: 2px solid var(--text); }
 .g-ticks { position: relative; height: 14px; font-size: 10px; color: var(--text-2); }
 .g-ticks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
 .g-dropline { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 11px; color: var(--text-2); }
