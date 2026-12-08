@@ -585,6 +585,15 @@ html:has(.screen.pinned), html:has(.screen.pinned) body { height: 100%; overflow
 .tabs { display: flex; gap: 22px; border-bottom: 2px solid var(--divider); margin-top: 6px; }
 .tab { font: 700 20px/1 var(--title); color: var(--text-2); min-height: 44px; padding: 10px 0 9px; border-bottom: 3px solid transparent; margin-bottom: -2px; }
 .tab[aria-selected="true"] { color: var(--text); border-bottom-color: var(--yellow); }
+/* four tabs (the beta's Dex tab): closer and a little smaller, to fit a narrow phone */
+.tabs.four { gap: 16px; }
+.tabs.four .tab { font-size: 18px; position: relative; }
+.tab .flag { position: absolute; top: 6px; right: -9px; width: 8px; height: 8px; background: var(--coral); }
+.dexhead { margin-bottom: 4px; }
+.dexflag { font-size: 12px; font-weight: 700; color: var(--ground); background: var(--yellow); padding: 2px 6px; }
+.dextile.fresh { border-color: var(--yellow); }
+.dextile .num { display: flex; justify-content: space-between; align-self: stretch; }
+.dextile .num em { font-style: normal; font-weight: 700; color: var(--ground); background: var(--yellow); padding: 0 4px; }
 .pinned.tabbed .pinhead { padding-bottom: 0; border-bottom-color: transparent; }
 .tablead { margin: 0; }
 .otherdays { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
