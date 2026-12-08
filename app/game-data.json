@@ -8,6 +8,8 @@
     "dropBelowMeters": 0.25
   },
   "scoring": {
+    "hardCatchFails": false,
+    "hardCatchNote": "Off since 7 December, at the owner's word: how hard the phone was caught is still measured but no longer fails a flip, on the web or in free throws; a drop is a catch well below take-off (dropBelowMeters) or no catch at all. REVISIT BEFORE THE IPHONE APP LAUNCHES: the iPhone reads the jolt well enough to grade it (softCatchMaxPeakG 5 g there), so decide then whether a hard catch fails, costs stars, or stays out. Set to true to bring the rule back.",
     "starBands": [
       1.0,
       0.6,
