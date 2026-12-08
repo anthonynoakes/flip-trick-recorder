@@ -470,6 +470,33 @@ html:has(.screen.pinned), html:has(.screen.pinned) body { height: 100%; overflow
 .g-row.missed { display: block; padding-bottom: 12px; }
 .g-row.missed .g-rowline { min-height: 28px; }
 .g-row.missed .g-rowline .v > span:first-child { color: var(--coral-light); }
+/* star grading bars (the beta) */
+.g-grading { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; padding-top: 2px; border-top: 2px solid var(--divider); }
+.g-grading.after { background: var(--card); padding: 2px 16px 0; margin-top: 0; border-top: 0; }
+.g-grading.open { padding-bottom: 10px; }
+.g-fold { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; font-size: 13px; font-weight: 700; color: var(--text-2); text-align: left; }
+.g-fold i { width: 9px; height: 9px; border-right: 3px solid var(--cyan); border-bottom: 3px solid var(--cyan); transform: rotate(45deg) translate(-3px, -3px); }
+.g-grading.open .g-fold i { transform: rotate(-135deg) translate(-3px, -3px); }
+.g-three { margin: 0; font-size: 14px; color: var(--text); }
+.g-bar { display: flex; flex-direction: column; gap: 3px; }
+.g-barhead { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 12px; font-weight: 700; color: var(--text-2); }
+.g-barhead b { font-size: 14px; color: var(--text); text-align: right; }
+.g-barlabs, .g-bands { display: flex; gap: 2px; }
+.g-barlabs span { display: flex; justify-content: center; align-items: flex-end; height: 12px; min-width: 0; white-space: nowrap; font-size: 9px; font-weight: 700; color: var(--text-2); }
+.g-barlabs svg { flex-shrink: 0; }
+.g-bands { position: relative; }
+.g-bands i { display: block; height: 16px; min-width: 0; }
+.g-bands .b-3 { background: var(--yellow); }
+.g-bands .b-2 { background: #CFA62F; }
+.g-bands .b-1 { background: #6E5FD0; }
+.g-bands .b-miss { background: var(--dim); }
+.g-bands .b-high { background: var(--coral); }
+.g-bands .b-fine { background: var(--cyan); }
+.g-bands .you { position: absolute; top: -4px; width: 4px; height: 24px; margin-left: -2px; background: var(--text); outline: 2px solid var(--card); }
+.g-ticks { position: relative; height: 14px; font-size: 10px; color: var(--text-2); }
+.g-ticks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.g-dropline { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 11px; color: var(--text-2); }
+.g-dropline b { flex-shrink: 0; padding: 1px 6px; background: var(--coral); color: var(--ground); }
 .g-gauge { position: relative; height: 14px; margin-top: 10px; background: var(--dim); }
 .g-gauge i { position: absolute; top: 0; bottom: 0; display: block; }
 .g-gauge .you { left: 0; background: var(--coral); }
