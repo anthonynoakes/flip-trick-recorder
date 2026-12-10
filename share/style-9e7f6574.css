@@ -35,20 +35,23 @@ canvas { display: block; width: 100%; }
 .summary .cell { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
 .summary .total { grid-column: 1 / -1; font-weight: 700; margin-top: 4px; }
 
-.flip { border-top: 2px solid var(--divider); padding-top: 14px; display: flex; flex-direction: column; gap: 8px; }
-.flip .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; }
-.flip .name { font: 700 24px/1.1 var(--title); }
-.flip .stage { background: rgba(0, 0, 0, 0.18); }
-.flip .says { display: flex; gap: 8px; flex-wrap: wrap; font-size: 13px; }
-.flip .says b { color: var(--yellow); }
-.flip .says .bad { color: var(--coral-light); }
-.legend { display: flex; gap: 14px; font-size: 12px; color: var(--text-2); }
-.legend i { display: inline-block; width: 18px; height: 0; border-top: 2px solid var(--text); vertical-align: middle; margin-right: 5px; }
-.legend i.dashed { border-top-style: dashed; border-color: var(--text-2); }
+/* A shared day's flips (src/web/share/cardview.ts): on the card's page, share/,
+   and on the game's Daily result. tools/build.mjs puts this where a page's
+   style.css says "@card". */
+.sc-flip { border-top: 2px solid var(--divider); padding-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+.sc-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; }
+.sc-name { font: 700 24px/1.1 var(--title); }
+.sc-stage { display: block; width: 100%; background: rgba(0, 0, 0, 0.18); }
+.sc-says { display: flex; gap: 8px; flex-wrap: wrap; font-size: 13px; }
+.sc-says b { color: var(--yellow); }
+.sc-says .bad { color: var(--coral-light); }
+.sc-legend { display: flex; gap: 14px; font-size: 12px; color: var(--text-2); }
+.sc-legend i { display: inline-block; width: 18px; height: 0; border-top: 2px solid var(--text); vertical-align: middle; margin-right: 5px; }
+.sc-legend i.dashed { border-top-style: dashed; border-color: var(--text-2); }
+.sc-blooper { border: 3px solid var(--coral); padding: 14px; margin-top: 12px; position: relative; background: rgba(255, 107, 107, 0.06); }
+.sc-stamp { position: absolute; top: -17px; left: 12px; background: var(--coral); color: var(--ink); font: 700 15px var(--title); padding: 3px 10px; transform: rotate(-4deg); }
+.sc-joke { font: 700 20px/1.2 var(--title); color: var(--coral-light); }
 
-.blooper { border: 3px solid var(--coral); border-top-width: 3px; padding: 14px; margin-top: 10px; position: relative; background: rgba(255, 107, 107, 0.06); }
-.blooper .stamp { position: absolute; top: -17px; left: 12px; background: var(--coral); color: var(--ink); font: 700 15px var(--title); padding: 3px 10px; transform: rotate(-4deg); }
-.blooper .joke { font: 700 20px/1.2 var(--title); color: var(--coral-light); }
 
 .play { display: flex; align-items: center; justify-content: center; min-height: 60px; background: var(--yellow); color: var(--ground); font: 700 22px var(--title); text-decoration: none; box-shadow: 0 5px 0 #C99A10; margin-top: 8px; }
 .play:active { transform: translateY(3px); box-shadow: 0 2px 0 #C99A10; }
