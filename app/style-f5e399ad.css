@@ -690,7 +690,7 @@ html:has(.screen.pinned), html:has(.screen.pinned) body { height: 100%; overflow
   .fun-stamp, .fun-float, .fun .flight[data-say]::after, .fun-xp i, .fun-combo .px, .fun .screen.home .primary { animation: none !important; }
 }
 
-/* The Daily result's replays of the day's flips (the share card, in the beta). */
+/* The Daily result's replays of the day's flips (the share card). */
 /* A shared day's flips (src/web/share/cardview.ts): on the card's page, share/,
    and on the game's Daily result. tools/build.mjs puts this where a page's
    style.css says "@card". */
