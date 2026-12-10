@@ -35,22 +35,41 @@ canvas { display: block; width: 100%; }
 .summary .cell { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
 .summary .total { grid-column: 1 / -1; font-weight: 700; margin-top: 4px; }
 
-/* A shared day's flips (src/web/share/cardview.ts): on the card's page, share/,
-   and on the game's Daily result. tools/build.mjs puts this where a page's
-   style.css says "@card". */
-.sc-flip { border-top: 2px solid var(--divider); padding-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+/* A shared day's two notes (src/web/share/cardview.ts): on the card's page,
+   share/, and on the game's Daily result. tools/build.mjs puts this where a
+   page's style.css says "@card". Stacked like stickies (the owner's pick, "B"):
+   the one in front sits lower and straight-ish, the one behind peeks out tilted;
+   a tap on it swaps them. Green for the catch of the day, red for the blunder. */
+.sc-pile { display: grid; padding: 22px 0 36px; }
+.sc-note { grid-area: 1 / 1; width: 84%; box-sizing: border-box; position: relative; padding: 26px 14px 14px;
+  display: flex; flex-direction: column; gap: 8px; text-align: left; font: inherit; color: var(--text);
+  border: 3px solid; box-shadow: 0 10px 0 rgba(14, 8, 40, 0.6); cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: transform 0.4s cubic-bezier(0.3, 1.4, 0.5, 1), filter 0.3s; }
+.sc-catch { background: #1E2A50; border-color: #4CE38A; justify-self: end; transform: rotate(6deg); }
+.sc-blunder { background: #2A1240; border-color: var(--coral); justify-self: start; transform: rotate(-6deg); }
+.sc-pile .sc-note { z-index: 1; filter: brightness(0.7); }
+.sc-pile[data-front="catch"] .sc-catch { z-index: 2; filter: none; transform: translateY(30px) rotate(2.5deg); cursor: default; }
+.sc-pile[data-front="blunder"] .sc-blunder { z-index: 2; filter: none; transform: translateY(30px) rotate(-2.5deg); cursor: default; }
+.sc-single { padding-bottom: 8px; }
+.sc-single .sc-note { width: 100%; filter: none; transform: rotate(-1.5deg); }
+.sc-stamp { position: absolute; top: -15px; left: 12px; color: var(--ink); font: 700 15px var(--title); padding: 3px 10px; transform: rotate(-3deg); }
+.sc-catch .sc-stamp { background: #4CE38A; left: auto; right: 12px; transform: rotate(3deg); }
+.sc-blunder .sc-stamp { background: var(--coral); }
 .sc-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; }
-.sc-name { font: 700 24px/1.1 var(--title); }
-.sc-stage { display: block; width: 100%; background: rgba(0, 0, 0, 0.18); }
-.sc-says { display: flex; gap: 8px; flex-wrap: wrap; font-size: 13px; }
-.sc-says b { color: var(--yellow); }
+.sc-head > span:first-child { display: flex; flex-direction: column; min-width: 0; }
+.sc-name { font: 700 22px/1.1 var(--title); }
+.sc-stage { display: block; width: 100%; background: rgba(0, 0, 0, 0.22); }
+.sc-joke { font: 700 18px/1.2 var(--title); }
+.sc-catch .sc-joke { color: #4CE38A; }
+.sc-blunder .sc-joke { color: var(--coral-light); }
+.sc-says { display: flex; gap: 8px; flex-wrap: wrap; font-size: 12px; color: var(--text-2); }
+.sc-says b { color: #4CE38A; }
 .sc-says .bad { color: var(--coral-light); }
 .sc-legend { display: flex; gap: 14px; font-size: 12px; color: var(--text-2); }
 .sc-legend i { display: inline-block; width: 18px; height: 0; border-top: 2px solid var(--text); vertical-align: middle; margin-right: 5px; }
 .sc-legend i.dashed { border-top-style: dashed; border-color: var(--text-2); }
-.sc-blooper { border: 3px solid var(--coral); padding: 14px; margin-top: 12px; position: relative; background: rgba(255, 107, 107, 0.06); }
-.sc-stamp { position: absolute; top: -17px; left: 12px; background: var(--coral); color: var(--ink); font: 700 15px var(--title); padding: 3px 10px; transform: rotate(-4deg); }
-.sc-joke { font: 700 20px/1.2 var(--title); color: var(--coral-light); }
+.sc-hint { text-align: center; }
+@media (prefers-reduced-motion: reduce) { .sc-note { transition: none; } }
 
 
 .play { display: flex; align-items: center; justify-content: center; min-height: 60px; background: var(--yellow); color: var(--ground); font: 700 22px var(--title); text-decoration: none; box-shadow: 0 5px 0 #C99A10; margin-top: 8px; }
