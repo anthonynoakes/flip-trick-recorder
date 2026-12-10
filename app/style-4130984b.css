@@ -637,3 +637,55 @@ html:has(.screen.pinned), html:has(.screen.pinned) body { height: 100%; overflow
 .tablead { margin: 0; }
 .otherdays { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
 .storyhero .mini { padding-top: 2px; }
+
+/* ---- The fun pass (src/web/app/fun.ts), in the beta: html.fun ---- */
+#fun-fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 60; }
+#fun-pop { position: fixed; inset: 0; pointer-events: none; z-index: 61; overflow: hidden; }
+.fun-tick { position: fixed; left: -100px; top: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; overflow: hidden; }
+.fun-stamp { position: absolute; left: 0; right: 0; top: 34%; text-align: center; animation: fun-stamp 1.5s cubic-bezier(.2, 1.6, .4, 1) both; }
+.fun-stamp b { display: inline-block; font: 700 46px/1.05 var(--title); letter-spacing: -1px; transform: rotate(-7deg); padding: 6px 16px;
+  background: var(--ink); border: 4px solid currentColor; box-shadow: 0 6px 0 rgba(14, 8, 40, 0.6); }
+.fun-stamp span { display: block; margin-top: 14px; font: 700 18px var(--mono); color: var(--text); text-shadow: 0 2px 0 var(--ink); }
+.fun-stamp.big { top: 30%; animation-duration: 2.2s; }
+.fun-stamp.big b { font-size: 54px; }
+.fun-stamp.still { animation-name: fun-fade; }
+@keyframes fun-stamp { 0% { transform: scale(2.6); opacity: 0; } 14% { transform: scale(0.92); opacity: 1; } 22% { transform: scale(1.04); } 30%, 78% { transform: none; opacity: 1; } 100% { transform: translateY(-30px) scale(0.9); opacity: 0; } }
+@keyframes fun-fade { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
+.fun-float { position: absolute; left: 50%; margin-left: -90px; width: 180px; text-align: center; font: 700 17px var(--mono); background: var(--ink); padding: 4px 8px; animation: fun-float 1.6s ease-out both; }
+@keyframes fun-float { 0% { transform: translateY(16px); opacity: 0; } 15% { transform: none; opacity: 1; } 75% { opacity: 1; } 100% { transform: translateY(-40px); opacity: 0; } }
+.fun-shake { animation: fun-shake 0.45s both; }
+@keyframes fun-shake { 10%, 90% { transform: translateX(-2px); } 20%, 80% { transform: translateX(5px); } 30%, 50%, 70% { transform: translateX(-9px) rotate(-0.6deg); } 40%, 60% { transform: translateX(9px) rotate(0.6deg); } }
+.fun-star { animation: fun-star 0.5s cubic-bezier(.3, 1.9, .5, 1) both; transform-origin: 50% 50%; }
+@keyframes fun-star { 0% { transform: scale(0) rotate(-60deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
+.fun-bounce { animation: fun-bounce 0.7s cubic-bezier(.3, 1.6, .5, 1) both; transform-origin: 0 100%; }
+@keyframes fun-bounce { 0% { transform: scale(0.6) rotate(-4deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
+/* The phone shouts while it is in the air. */
+.fun .flight[data-say]::after { content: attr(data-say); position: absolute; left: 0; right: 0; top: 11%; text-align: center; color: var(--ink);
+  font: 700 46px/1 var(--title); letter-spacing: -1px; transform: rotate(-6deg); animation: fun-shout 0.5s cubic-bezier(.2, 1.8, .4, 1) both; }
+@keyframes fun-shout { 0% { transform: rotate(-6deg) scale(0.2); opacity: 0; } 100% { transform: rotate(-6deg); opacity: 1; } }
+/* Buttons give under the finger. */
+.fun .primary, .fun .outlined, .fun .card.tap, .fun .tab, .fun .daytile, .fun .dextile { transition: transform 0.08s ease-out, filter 0.08s; }
+.fun .primary:active, .fun .outlined:active, .fun .card.tap:active, .fun .dextile:active, .fun .daytile:active { transform: scale(0.96); opacity: 1; filter: brightness(1.12); }
+.fun .primary { box-shadow: 0 5px 0 #C99A10; }
+.fun .primary:active { box-shadow: 0 1px 0 #C99A10; }
+.fun .screen.home .primary { animation: fun-glow 2.2s ease-in-out infinite; }
+@keyframes fun-glow { 0%, 100% { box-shadow: 0 5px 0 #C99A10, 0 0 0 0 rgba(255, 210, 63, 0); } 50% { box-shadow: 0 5px 0 #C99A10, 0 0 22px 2px rgba(255, 210, 63, 0.45); } }
+/* Home's player line: the phone, the rank, points to the next level. */
+.fun-player { display: flex; align-items: center; gap: 10px; margin: -6px 0 -4px; }
+.fun-player canvas { flex: none; }
+.fun-who { flex: 1; min-width: 0; }
+.fun-who .meta { margin: 3px 0 0; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fun-rankline { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; }
+.fun-rankline b { color: var(--yellow); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fun-rankline .meta { margin: 0; flex: none; }
+.fun-xp { height: 8px; background: var(--dim); margin-top: 4px; position: relative; overflow: hidden; }
+.fun-xp i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, var(--cyan), var(--yellow)); animation: fun-fill 0.9s ease-out both; }
+@keyframes fun-fill { from { transform: scaleX(0); transform-origin: left; } to { transform: none; transform-origin: left; } }
+/* The combo's flame by the hearts. */
+.fun-combo { display: inline-flex; align-items: center; gap: 3px; color: var(--yellow); font: 700 15px var(--mono); flex: none; }
+.fun-combo.hot { color: var(--coral); }
+.fun-combo .px { animation: fun-flicker 0.6s steps(2) infinite; }
+@keyframes fun-flicker { 50% { transform: scaleY(1.12) translateY(-1px); } }
+@media (prefers-reduced-motion: reduce) {
+  .fun-stamp, .fun-float, .fun .flight[data-say]::after, .fun-xp i, .fun-combo .px, .fun .screen.home .primary { animation: none !important; }
+}
