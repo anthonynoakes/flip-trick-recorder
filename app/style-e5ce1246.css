@@ -728,3 +728,21 @@ html:has(.screen.pinned), html:has(.screen.pinned) body { height: 100%; overflow
 @media (prefers-reduced-motion: reduce) { .sc-note { transition: none; } }
 
 .dayflips { display: flex; flex-direction: column; gap: 10px; }
+
+/* ---- The practice screen from your side ("E3", 10 December), tried in the beta: green.ts practice(), hand.ts ---- */
+.practice .scroll { gap: 10px; }
+.p3-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.p3-head .g-name { margin: 0; }
+.p3-info { width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; border: 2px solid var(--divider); background: transparent; color: var(--cyan); font: 700 18px var(--mono); cursor: pointer; padding: 0; }
+.p3-stage { background: #1A1140; }
+.p3-tiles { list-style: none; margin: 0; padding: 0; display: flex; gap: 8px; }
+.p3-tile { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; background: var(--card); border: 2px solid var(--divider); text-align: center; }
+.p3-tile b { font: 700 15px/18px var(--title); color: var(--text); }
+.p3-tile span { font: 10px/13px var(--mono); color: var(--text2); }
+.p3-tile.target { border-color: var(--yellow); }
+.p3-state { margin-top: 4px; }
+/* The practice screen keeps the level strip slim: the number and state, not the names (the title says the trick). */
+.practice .g-strip .g-tile { padding-top: 4px; padding-bottom: 4px; min-height: 0; }
+.practice .g-strip .g-tile b { display: none; }
+.practice .pinfoot .p3-state { padding-top: 4px; }
+.practice .pinfoot .g-words h1, .practice .pinfoot .g-words h2 { margin: 0; }
