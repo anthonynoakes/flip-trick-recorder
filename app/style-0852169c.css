@@ -746,3 +746,10 @@ html:has(.screen.pinned), html:has(.screen.pinned) body { height: 100%; overflow
 .practice .g-strip .g-tile b { display: none; }
 .practice .pinfoot .p3-state { padding-top: 4px; }
 .practice .pinfoot .g-words h1, .practice .pinfoot .g-words h2 { margin: 0; }
+
+/* ---- Beta (precisionG, "G2"/"G5", 19 December): the precision chip, the target row, the PRECISE mark ---- */
+.g-chip { align-self: center; margin-left: 8px; margin-right: auto; padding: 2px 9px; border: 1.5px solid var(--yellow); border-radius: 11px; background: var(--ink, #0E0828); color: var(--yellow); font: 700 11px var(--mono); white-space: nowrap; }
+.g-req.target b { color: var(--yellow); }
+.g-req.precise { position: relative; outline: 1.5px dashed var(--yellow); outline-offset: 3px; border-radius: 3px; }
+.g-req .g-precise { position: absolute; right: 0; top: -12px; padding: 0 6px; border: 1.5px solid var(--yellow); border-radius: 9px; background: var(--ink, #0E0828); color: var(--yellow); font: 700 9px/14px var(--mono); }
+.g-req.target.precise { outline-style: solid; }
