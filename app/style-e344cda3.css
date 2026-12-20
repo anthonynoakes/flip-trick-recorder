@@ -474,7 +474,6 @@ html:has(.screen.pinned), html:has(.screen.pinned) body { height: 100%; overflow
 /* The demo with the bars: one screen. The demo takes the height left, from 150 px to its full 290. */
 .level.demo > .scroll:has(> .demofit) { gap: 8px; padding-top: 8px; }
 .demotop { align-items: baseline; }
-.demotop .title { font-size: 30px; }
 .pinned > .scroll > .demofit { flex: 1 1 290px; flex-shrink: 1; min-height: 168px; max-height: 308px; display: flex; flex-direction: column; }
 .demofit canvas { flex: 1 1 0; min-height: 0; width: 100%; display: block; }
 .demofit #demo-caption { flex: none; margin: 2px 0 0; }
